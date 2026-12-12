@@ -1,178 +1,126 @@
-# Tenon
+<p align="center">
+  <img src="src/logo.png" width="120" alt="Tenon" />
+</p>
 
-**[English](README.en.md)** | 中文
+<h1 align="center">Tenon</h1>
 
-**像榫卯一样按需构建项目功能。**
+<p align="center">像榫卯一样，按需拼装 .NET 后端基础设施。</p>
 
-面向 .NET 9 的模块化基础设施库：**抽象 + 多实现 + 扩展**，提供缓存、锁、事件总线、仓储、认证、服务发现等能力，按需引用、统一风格、便于替换。
+<p align="center">
+  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml/badge.svg?branch=dev" alt="Build" /></a>
+  <a href="https://www.nuget.org/packages/Tenon.Abstractions"><img src="https://img.shields.io/nuget/vpre/Tenon.Abstractions.svg" alt="NuGet" /></a>
+  <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
+</p>
 
----
-
-## 为什么是 Tenon？
-
-### 背景
-
-做 .NET 后端或微服务时，常需要分布式缓存、锁、事件总线、仓储、多租户、JWT、服务发现等。若自己封装则重复造轮子；若拼凑各类第三方包，则风格不一、依赖杂乱，想换实现（如 Redis 换内存）往往要改大量业务代码。
-
-Tenon 把这些**常见基础设施**做成一套**统一抽象 + 多种实现**：业务只依赖抽象与少量扩展包，按需选用实现，底层可换而不改业务代码。
-
-### 解决的问题与收益
-
-| 方面 | 说明 |
-|------|------|
-| **接口统一、实现可换** | 缓存、锁、布隆过滤器、事件总线等均有抽象接口，同一套代码可切换 Redis / 内存等，方便开发、测试与迁移。 |
-| **少写样板代码** | 仓储、审计字段、乐观锁、多租户过滤、JWT + Scope 授权等提供基类与扩展，新项目直接复用。 |
-| **与宿主深度集成** | 通过 `AddXxx()` + Options + 配置节与 ASP.NET Core / EF Core 一致，上手快。 |
-| **按需引用** | 只引用需要的 NuGet 包，依赖清晰、不拖泥带水。 |
-| **开箱即用** | 配好连接与 Options，几行 DI 即可启用缓存、锁、事件总线、多租户仓储等。 |
-| **测试友好** | 抽象易 Mock；缓存/锁可换内存实现，单测无需真实 Redis。 |
-| **文档与示例** | 各能力有对应 [samples](samples/) 与 [docs](docs/index.md)，便于接入与扩展。 |
+<p align="center"><a href="README.en.md">English</a> | 简体中文</p>
 
 ---
 
-## ✨ 能力一览
+Tenon 是一套面向 **.NET 9** 的模块化基础设施库。它把缓存、分布式锁、布隆过滤器、事件总线、分布式 ID、仓储、多租户、认证等常见后端能力，收敛为**统一抽象 + 多种实现 + 少量扩展**：业务代码只依赖抽象，底层用 Redis 还是内存，由配置决定。
 
-| 能力 | 说明 |
-|------|------|
-| 🌈 服务治理 | Consul（含 Grpc / Refit 客户端） |
-| 📦 分布式缓存 | Redis（StackExchange）、内存、缓存拦截（Castle） |
-| 😎 分布式锁 | Redis |
-| 🚀 布隆过滤器 | Redis |
-| 🌟 分布式事件总线 | DotNetCore.CAP |
-| ⚙️ 分布式 ID | Snowflake |
-| 🎨 消息队列 | RabbitMQ |
-| 🔒 数据访问 | EF Core & Repository（MySQL / SQLite） |
-| 🛡️ 认证与 OpenAPI | JWT Bearer、Scope 授权、OpenAPI 扩展 |
-| ✅ 校验与后台任务 | FluentValidation、Hangfire |
+## 设计原则
 
----
+- **只做基础设施，不接管业务**：不提供完整的应用框架或分层模板，只沉淀重复出现的横切能力。
+- **面向接口编程**：每项能力先有 `Abstractions`，再有实现包；同一套业务代码可以在 Redis、内存等实现之间切换。
+- **与宿主一致的接入方式**：沿用 `AddXxx()` + `IOptions` + 配置节，和 ASP.NET Core、EF Core 的注册习惯保持一致。
+- **按需引用**：一项能力一个包，不必为了一个功能引入整套依赖。
+
+## 能力与包
+
+| 能力 | 抽象 / 基础包 | 实现 / 扩展包 |
+|------|------|-------------|
+| 分布式缓存 | `Tenon.Caching.Abstractions` | `Tenon.Caching.RedisStackExchange`、`Tenon.Caching.Redis`、`Tenon.Caching.InMemory` |
+| 缓存拦截（AOP） | `Tenon.Caching.Abstractions` | `Tenon.Caching.Interceptor.Castle` |
+| 分布式锁 | `Tenon.DistributedLocker.Abstractions` | `Tenon.DistributedLocker.RedisStackExchange`、`Tenon.DistributedLocker.Redis` |
+| 布隆过滤器 | `Tenon.BloomFilter.Abstractions` | `Tenon.BloomFilter.RedisStackExchange`、`Tenon.BloomFilter.Redis` |
+| 事件总线 | `Tenon.EventBus.Abstractions` | `Tenon.EventBus.Cap`、`Tenon.MediatR.Extensions.EventBus` |
+| 分布式 ID | `Tenon.DistributedId.Abstractions` | `Tenon.DistributedId.Snowflake` |
+| 数据访问 | `Tenon.Repository` | `Tenon.Repository.EfCore`、`Tenon.Repository.EfCore.MySql`、`Tenon.Repository.EfCore.Sqlite` |
+| 多租户 | `Tenon.Repository.MultiTenant` | `Tenon.Repository.EfCore.MultiTenant` |
+| 序列化 | `Tenon.Serialization.Abstractions` | `Tenon.Serialization.Json` |
+| 对象映射 | `Tenon.Mapper.Abstractions` | `Tenon.Mapper.AutoMapper`、`Tenon.Mapper.Mapster` |
+| 服务发现 | `Tenon.Infra.Consul` | `Tenon.Infra.Consul.GrpcClient`、`Tenon.Infra.Consul.RefitClient` |
+| 消息队列 | — | `Tenon.Infra.RabbitMq` |
+| 消息追踪 | `Tenon.MessageTracker.Abstractions` | `Tenon.MessageTracker.EfCore` |
+| Web 与认证 | `Tenon.AspNetCore.Abstractions` | `Tenon.AspNetCore`、`Tenon.AspNetCore.Identity.Extensions`、`Tenon.AspNetCore.Authentication.Google.Extensions`、`Tenon.AspNetCore.OpenApi.Extensions` |
+| 参数校验 | — | `Tenon.FluentValidation.Extensions`、`Tenon.FluentValidation.AspNetCore.Extensions` |
+| 日志 | — | `Tenon.Infra.Serilog`、`Tenon.Serilog.AspNetCore.Extensions` |
+| 弹性与重试 | — | `Tenon.Infra.Polly` |
+| 后台任务 | — | `Tenon.Hangfire.Extensions` |
+| 配置中心 | — | `Tenon.CentralizedConfiguration.Apollo` |
+| Windows 桌面 | — | `Tenon.Infra.Windows.Win32`、`Tenon.Infra.Windows.Form`、`Tenon.Windows.Extensions` |
+
+> 包名与 `src/` 下的项目一一对应；个别较新的包尚未发布到 NuGet，可从源码自行打包。各抽象包一般不单独使用，需搭配一个实现包。
 
 ## 快速开始
 
-**环境**：.NET 9.0 SDK
+**环境**：[.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 
 ```bash
 git clone https://github.com/YanZhiwei/Tenon.git
 cd Tenon/src
-dotnet restore && dotnet build && dotnet test
+dotnet restore
+dotnet build
+dotnet test
 ```
 
 运行示例：
 
 ```bash
-cd samples/ConsulSample   # 或其他 samples 下的项目
-dotnet run
+dotnet run --project samples/OpenApiSample
 ```
 
-详见 [开发指南](docs/development-guide.md)。
-
----
-
-## 项目结构
-
-```
-Tenon/
-├── src/                    # 主源码（Tenon.sln）
-│   ├── Abstractions/       # 各能力抽象
-│   ├── Extensions/         # ASP.NET Core、EF Core、FluentValidation 等扩展与 DI
-│   ├── Infrastructures/    # Consul、Redis、RabbitMQ、Serilog、Polly、Castle 等
-│   ├── Helpers/ & Models/  # 通用工具与共享模型
-│   └── Tenon.*             # 各能力实现（Repository、Caching、BloomFilter、EventBus.Cap 等）
-├── samples/                # 可运行示例
-├── test/                   # 单元/集成测试
-└── docs/                   # 项目文档
-```
-
-更多见 [源码树分析](docs/source-tree-analysis.md)、[架构模式](docs/architecture-patterns.md)。
-
----
-
-## 示例项目
-
-| 示例 | 说明 |
-|------|------|
-| [ConsulSample](samples/ConsulSample) | Consul 服务发现 |
-| [ConsulRefitSample](samples/ConsulRefitSample) | Consul + Refit 客户端 |
-| [SnowflakeSample](samples/SnowflakeSample) | 分布式 ID（Snowflake） |
-| [OpenApiSample](samples/OpenApiSample) | OpenAPI / Swagger |
-| [HangfireSample](samples/HangfireSample) | 后台任务（Hangfire） |
-| [MultiTenantSample](samples/MultiTenantSample) | 多租户数据访问 |
-| [FluentValidationSample](samples/FluentValidationSample) | FluentValidation |
-| [FileUploadSample](samples/FileUploadSample) | 文件上传 |
-| [RabbitMqDirectExchangeSample](samples/RabbitMq/RabbitMqDirectExchangeSample) | RabbitMQ 直连交换机 |
-| [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + 事件总线 |
-| [Windows](samples/Windows/) | HookSample、Win32Sample |
-
----
+> `test/` 下的集成测试依赖 Redis、MySQL、Consul 等外部服务；RabbitMQ 相关示例同理，运行前请先启动对应服务。
 
 ## 使用示例
 
-### 数据访问（EF Core + Repository）
-
-实体继承 `EfBasicAuditEntity`，DbContext 继承 `MySqlDbContext`，在 `OnModelCreating` 中配置表与 `ApplyConfigurations`。
-
-**注册：**
+### 分布式缓存
 
 ```csharp
-services.AddEfCoreMySql<MySqlTestDbContext>(configuration.GetSection("MySql"));
+// Redis（内置 System.Text.Json 序列化）
+services.AddRedisStackExchangeCache(configuration.GetSection("Redis"));
+
+// 也可以只注册抽象层，再按环境选择存储
+// services.AddCaching(options => options.UseRedisStackExchange(configuration.GetSection("Redis")));
+// services.AddInMemoryCache();   // 开发与单元测试
 ```
 
-**使用仓储：**
-
 ```csharp
-public class Blog : EfBasicAuditEntity, IConcurrency
+var cached = await _cacheProvider.GetAsync<UserDto>("user:1");
+if (cached.HasValue)
 {
-    public string Url { get; set; } = default!;
-    public int Rating { get; set; }
-    public byte[] RowVersion { get; set; } = default!;
+    return cached.Value;
 }
 
-// 注入 IRepository<Blog, long>
-var list = await _blogRepository.GetListAsync(b => b.Rating > 0);
-var entity = await _blogRepository.GetAsync(1);
-await _blogRepository.InsertAsync(new Blog { Url = "https://example.com", Rating = 5 });
-```
-
-### 分布式缓存（Redis）
-
-**注册：**
-
-```csharp
-services.AddSystemTextJsonSerializer()
-    .AddRedisStackExchangeProvider(configuration.GetSection("Redis"));
-// 多实例：AddKeyedRedisStackExchangeProvider(key, configuration.GetSection("Redis2"))
-```
-
-**使用（注入 `ICacheProvider`）：**
-
-```csharp
-await _cacheProvider.SetAsync("user:1", userDto, TimeSpan.FromMinutes(10));
-var value = await _cacheProvider.GetAsync<UserDto>("user:1");
-if (value.HasValue) { /* 使用 value.Value */ }
+await _cacheProvider.SetAsync("user:1", user, TimeSpan.FromMinutes(10));
 ```
 
 ### 缓存拦截（AOP）
 
-通过 Castle 动态代理对方法加缓存：先查缓存，未命中再执行方法并回写。
+接口继承 `ICacheableService` 后可按程序集批量注册；方法上标注 `[CachingAbl]`，Castle 代理会先查缓存，未命中再执行原方法并回写。实现类无需改动。
 
 ```csharp
-// 注册拦截器与 ICacheProvider 后，在接口方法上标注
-[CachingAbl(ExpirationInSec = 60)]
-Task<UserDto> GetByIdAsync(long id);
+services.AddCachedProxyServices<IUserService, UserService>();
+// 也可按约定扫描：services.AddProxiesFromAssembly(typeof(UserService).Assembly);
+
+public interface IUserService : ICacheableService
+{
+    [CachingAbl(ExpirationInSec = 60)]
+    Task<UserDto> GetByIdAsync(long id);
+}
 ```
 
-### 分布式锁
+写操作可用 `[CachingEvict]` 在方法执行前后失效指定缓存。
 
-**注册：**
+### 分布式锁
 
 ```csharp
 services.AddRedisStackExchangeDistributedLocker(configuration.GetSection("Redis"));
 ```
 
-**使用（注入 `IDistributedLocker`）：**
-
 ```csharp
-var key = "lock:order:123";
+const string key = "lock:order:123";
 if (await _distributedLocker.LockTakeAsync(key, timeoutSeconds: 10))
 {
     try
@@ -188,28 +136,60 @@ if (await _distributedLocker.LockTakeAsync(key, timeoutSeconds: 10))
 
 ### 布隆过滤器
 
-**注册：**
+基于 RedisBloom 模块，适合「一定不存在 / 可能存在」的判断，例如缓存穿透防护。
 
 ```csharp
-services.AddBloomFilter(opt =>
+services.AddBloomFilter(options =>
 {
-    opt.Name = "test";
-    opt.Capacity = 1000;
-    opt.ErrorRate = 0.01;
-    opt.UseRedisStackExchange(configuration.GetSection("Redis"));
+    options.Name = "user-filter";
+    options.Capacity = 100_000;
+    options.ErrorRate = 0.01;
+    options.UseRedisStackExchange(configuration.GetSection("Redis"));
 });
 ```
 
-**使用（注入 `IBloomFilter`）：**
-
 ```csharp
 await _bloomFilter.AddAsync("userId:1001");
-var exists = await _bloomFilter.ExistsAsync("userId:1001");
+
+// false：一定不存在；true：可能存在（存在误判率）
+var mightExist = await _bloomFilter.ExistsAsync("userId:1001");
 ```
 
-### 分布式 ID（Snowflake）
+### 数据访问（EF Core + Repository）
 
-**注册：**
+```csharp
+services.AddEfCoreMySql<AppDbContext>(configuration.GetSection("MySql"));
+```
+
+```csharp
+public class Blog : EfFullAuditableEntity, IConcurrency
+{
+    public string Url { get; set; } = default!;
+    public int Rating { get; set; }
+    public byte[] RowVersion { get; set; } = default!;
+}
+
+// 注入 IRepository<Blog, long>
+var list = await _blogRepository.GetListAsync(b => b.Rating > 0);
+var blog = await _blogRepository.GetAsync(1);
+await _blogRepository.InsertAsync(new Blog { Url = "https://example.com", Rating = 5 });
+```
+
+实体基类提供审计字段与软删除标记，`IConcurrency` 提供乐观锁；注册扩展（`AddEfCore*` / `AddTenantEfCore`）会挂载审计、软删除与并发检查拦截器。
+
+### 多租户
+
+实体继承 `EfTenantEntity`，实现 `IEfTenantResolver`，DbContext 继承 `TenantDbContext`（自动应用租户查询过滤器），使用 `AddTenantEfCore<TDbContext>()` 注册：
+
+```csharp
+services.AddTenantEfCore<AppDbContext>(
+    configuration.GetSection("DbOptions"),
+    options => options.UseSqlite(configuration["DbOptions:ConnectionString"]));
+```
+
+仓储侧提供 `ITenantRepository<,,>` 的租户查询方法（如 `GetListForCurrentTenantAsync()`）；`EfTenantRepository` 还提供 `CurrentTenantId`、`ChangeTenant(tenantId)` 与 `DisableTenantFilter()` 等切换能力。完整示例见 [MultiTenantSample](samples/MultiTenantSample)。
+
+### 分布式 ID（Snowflake）
 
 ```csharp
 services.AddDistributedId(options =>
@@ -219,23 +199,27 @@ services.AddDistributedId(options =>
 });
 ```
 
-**使用（注入 `IDGenerator`）：**
-
 ```csharp
 var id = _idGenerator.GetNextId();
 ```
 
-### 事件总线（CAP）
+WorkerId 通过 Redis 自动分配，避免多实例冲突。更多用法见 [SnowflakeSample](samples/SnowflakeSample)。
 
-需配合 DotNetCore.CAP 的 `AddCap` 等配置；发布端注入 `IEventBusPublisher`，消息类型继承 `EventBusDescriptor`。
+### 事件总线
+
+发布端注入 `IEventBusPublisher`，消息类型继承 `EventBusDescriptor`；订阅与存储由 [DotNetCore.CAP](https://github.com/dotnetcore/CAP) 负责。
 
 ```csharp
-await _eventBusPublisher.PublishAsync(new OrderCreatedDescriptor { Id = id, EventSource = "Order" });
+await _eventBusPublisher.PublishAsync(new OrderCreatedDescriptor
+{
+    Id = id,
+    EventSource = "Order"
+});
 ```
 
-### WebAPI（认证与基类 Controller）
+### Web API 与认证
 
-继承 `AbstractController`，使用 `[AuthorizeScope]` 与 JWT Bearer；用户上下文在 `ConfigureJwtBearerAuthenticationOptions<IdentityAuthenticationHandler>` 的 `OnTokenValidated` 中填充。详见 [docs](docs/) 与示例。
+继承 `AbstractController` 统一 ProblemDetails 返回；使用 `[AuthorizeScope]` 做 Scope 授权，用户上下文在 JWT `OnTokenValidated` 中填充。
 
 ```csharp
 [Route("api/[controller]")]
@@ -249,19 +233,52 @@ public class UserController : AbstractController
 }
 ```
 
-### 多租户
+## 项目结构
 
-实体继承 `EfTenantEntity`，实现 `IEfTenantResolver`，DbContext 继承 `TenonDbContext` 并调用 `modelBuilder.ApplyTenantFilter()`。仓储提供 `GetListForCurrentTenantAsync()`、`ChangeTenant(tenantId)`、`DisableTenantFilter()`。完整示例见 [MultiTenantSample](samples/MultiTenantSample) 与 [MultiTenant.md](docs/MultiTenant.md)。
+```
+Tenon/
+├── src/
+│   ├── Abstractions/       # 各能力抽象：缓存、锁、布隆过滤器、事件总线、分布式 ID、映射…
+│   ├── Extensions/         # ASP.NET Core / EF Core / FluentValidation / Serilog / Hangfire 等扩展
+│   ├── Infrastructures/    # Consul、Redis、RabbitMQ、Polly、Serilog、Swagger 等基础设施
+│   ├── Helpers/ & Models/  # 通用工具与共享模型
+│   └── Tenon.*/            # 各能力的实现包：Repository、Caching、BloomFilter、EventBus…
+├── samples/                # 可运行的示例项目
+├── test/                   # 单元测试与集成测试
+├── openspec/               # 规格与变更提案（规格驱动开发）
+└── .github/workflows/      # CI 构建与 NuGet 发布
+```
 
----
+## 示例项目
 
-## 文档与版本
+| 示例 | 说明 |
+|------|------|
+| [ConsulSample](samples/ConsulSample) | Consul 服务发现 |
+| [ConsulRefitSample](samples/ConsulRefitSample) | Consul + Refit 客户端 |
+| [SnowflakeSample](samples/SnowflakeSample) | 分布式 ID（Snowflake） |
+| [OpenApiSample](samples/OpenApiSample) | OpenAPI / Scalar |
+| [HangfireSample](samples/HangfireSample) | 后台任务（Hangfire） |
+| [MultiTenantSample](samples/MultiTenantSample) | 多租户数据访问 |
+| [FluentValidationSample](samples/FluentValidationSample) | FluentValidation 与本地化 |
+| [FileUploadSample](samples/FileUploadSample) | 文件上传与校验 |
+| [RabbitMqDirectExchangeSample](samples/RabbitMq/RabbitMqDirectExchangeSample) | RabbitMQ 直连交换机 |
+| [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + 事件总线 |
+| [Windows](samples/Windows/) | HookSample、Win32Sample |
 
-- **文档**：[docs/index.md](docs/index.md)（技术栈、架构、源码树、开发/部署指南）
-- **版本**：由 `src/version.props` 统一管理；NuGet 包在 Release 下 `dotnet pack` 生成。
+## 构建与发布
 
----
+- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore` 与 `build`。
+- **NuGet**：手动触发 [Publish](.github/workflows/nuget_publish.yml) 工作流，以 Release 配置打包并发布（自动排除 samples 与 tests）。
+- **版本**：由 `src/version.props` 统一管理，当前为 `0.0.1-alpha`，API 可能调整；包元数据见 `src/nuget.props`。
+
+## 参与贡献
+
+1. Fork 本仓库并从 `dev` 分支创建特性分支；
+2. 提交前确保 `dotnet build` 通过，并为改动补充或更新测试；
+3. 向 `dev` 分支提交 Pull Request，说明变更动机与影响范围。
+
+较大的改动建议先开 Issue 讨论，或在 `openspec/` 下提交变更提案，明确规格与验收标准后再动手。
 
 ## 许可证
 
-MIT
+[MIT](LICENSE) © YanZhiwei

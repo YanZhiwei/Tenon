@@ -1,183 +1,131 @@
-# Tenon
+<p align="center">
+  <img src="src/logo.png" width="120" alt="Tenon" />
+</p>
 
-**English** | [中文](README.md)
+<h1 align="center">Tenon</h1>
 
-**Build project features on demand, like mortise and tenon joints.**
+<p align="center">Assemble .NET backend infrastructure on demand, like mortise and tenon joints.</p>
 
-A modular infrastructure library for .NET 9: **Abstractions + multiple implementations + extensions**. It provides caching, locking, event bus, repository, authentication, service discovery, and more—reference what you need, with a consistent style and easy replacement.
+<p align="center">
+  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml/badge.svg?branch=dev" alt="Build" /></a>
+  <a href="https://www.nuget.org/packages/Tenon.Abstractions"><img src="https://img.shields.io/nuget/vpre/Tenon.Abstractions.svg" alt="NuGet" /></a>
+  <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
+</p>
 
----
-
-## Why Tenon?
-
-### Background
-
-When building .NET backends or microservices, you often need distributed caching, locking, event bus, repository, multi-tenancy, JWT, service discovery, and more. Building these from scratch duplicates effort; mixing third-party packages leads to inconsistent style, tangled dependencies, and painful migrations when switching implementations (e.g., Redis to in-memory).
-
-Tenon delivers these **common infrastructure pieces** as a **unified abstraction with multiple implementations**: your business code depends only on abstractions and a few extension packages. Choose the implementations you need, and swap them without changing business logic.
-
-### Problems Solved and Benefits
-
-| Aspect | Description |
-|--------|-------------|
-| **Unified interfaces, swappable implementations** | Caching, locking, bloom filter, event bus, etc. all have abstract interfaces. Use Redis, in-memory, or others with the same code, for development, testing, and migration. |
-| **Less boilerplate** | Base classes and extensions for repository, audit fields, optimistic locking, multi-tenant filtering, JWT + Scope authorization—reuse in new projects. |
-| **Deep host integration** | `AddXxx()` + Options + configuration sections align with ASP.NET Core and EF Core for quick onboarding. |
-| **Reference only what you need** | Reference only the NuGet packages you use; keep dependencies clear and minimal. |
-| **Ready to use** | Configure connection and Options, add a few lines of DI, and enable caching, locking, event bus, multi-tenant repository, etc. |
-| **Test-friendly** | Easy to mock abstractions; use in-memory implementations for cache/lock so unit tests don't need Redis. |
-| **Docs and samples** | Each capability has corresponding [samples](samples/) and [docs](docs/index.md) for integration and extension. |
+<p align="center"><a href="README.md">简体中文</a> | English</p>
 
 ---
 
-## ✨ Capabilities Overview
+Tenon is a modular infrastructure library for **.NET 9**. It distills recurring backend concerns — caching, distributed locking, bloom filters, event bus, distributed IDs, repositories, multi-tenancy, authentication — into **a unified abstraction + multiple implementations + small extension packages**. Your business code depends only on abstractions; whether the underlying store is Redis or in-memory is a configuration decision.
 
-| Capability | Description |
-|------------|-------------|
-| 🌈 Service governance | Consul (including Grpc / Refit clients) |
-| 📦 Distributed cache | Redis (StackExchange), in-memory, cache interceptor (Castle) |
-| 😎 Distributed lock | Redis |
-| 🚀 Bloom filter | Redis |
-| 🌟 Distributed event bus | DotNetCore.CAP |
-| ⚙️ Distributed ID | Snowflake |
-| 🎨 Message queue | RabbitMQ |
-| 🔒 Data access | EF Core & Repository (MySQL / SQLite) |
-| 🛡️ Authentication & OpenAPI | JWT Bearer, Scope authorization, OpenAPI extensions |
-| ✅ Validation & background jobs | FluentValidation, Hangfire |
+## Design Principles
 
----
+- **Infrastructure only, no business takeover**: no opinionated application framework or layering template — just the cross-cutting capabilities every service keeps rebuilding.
+- **Program to interfaces**: every capability ships an `Abstractions` package plus implementations, so the same code can switch between Redis, in-memory, and others.
+- **Host-consistent wiring**: `AddXxx()` + `IOptions` + configuration sections, matching the conventions of ASP.NET Core and EF Core.
+- **Reference only what you need**: one package per capability; no need to pull in a whole dependency tree for a single feature.
+
+## Capabilities and Packages
+
+| Capability | Abstraction / base | Implementation / extension |
+|------------|--------------------|----------------------------|
+| Distributed cache | `Tenon.Caching.Abstractions` | `Tenon.Caching.RedisStackExchange`, `Tenon.Caching.Redis`, `Tenon.Caching.InMemory` |
+| Cache interceptor (AOP) | `Tenon.Caching.Abstractions` | `Tenon.Caching.Interceptor.Castle` |
+| Distributed lock | `Tenon.DistributedLocker.Abstractions` | `Tenon.DistributedLocker.RedisStackExchange`, `Tenon.DistributedLocker.Redis` |
+| Bloom filter | `Tenon.BloomFilter.Abstractions` | `Tenon.BloomFilter.RedisStackExchange`, `Tenon.BloomFilter.Redis` |
+| Event bus | `Tenon.EventBus.Abstractions` | `Tenon.EventBus.Cap`, `Tenon.MediatR.Extensions.EventBus` |
+| Distributed ID | `Tenon.DistributedId.Abstractions` | `Tenon.DistributedId.Snowflake` |
+| Data access | `Tenon.Repository` | `Tenon.Repository.EfCore`, `Tenon.Repository.EfCore.MySql`, `Tenon.Repository.EfCore.Sqlite` |
+| Multi-tenancy | `Tenon.Repository.MultiTenant` | `Tenon.Repository.EfCore.MultiTenant` |
+| Serialization | `Tenon.Serialization.Abstractions` | `Tenon.Serialization.Json` |
+| Object mapping | `Tenon.Mapper.Abstractions` | `Tenon.Mapper.AutoMapper`, `Tenon.Mapper.Mapster` |
+| Service discovery | `Tenon.Infra.Consul` | `Tenon.Infra.Consul.GrpcClient`, `Tenon.Infra.Consul.RefitClient` |
+| Message queue | — | `Tenon.Infra.RabbitMq` |
+| Message tracking | `Tenon.MessageTracker.Abstractions` | `Tenon.MessageTracker.EfCore` |
+| Web & authentication | `Tenon.AspNetCore.Abstractions` | `Tenon.AspNetCore`, `Tenon.AspNetCore.Identity.Extensions`, `Tenon.AspNetCore.Authentication.Google.Extensions`, `Tenon.AspNetCore.OpenApi.Extensions` |
+| Validation | — | `Tenon.FluentValidation.Extensions`, `Tenon.FluentValidation.AspNetCore.Extensions` |
+| Logging | — | `Tenon.Infra.Serilog`, `Tenon.Serilog.AspNetCore.Extensions` |
+| Resilience | — | `Tenon.Infra.Polly` |
+| Background jobs | — | `Tenon.Hangfire.Extensions` |
+| Configuration center | — | `Tenon.CentralizedConfiguration.Apollo` |
+| Windows desktop | — | `Tenon.Infra.Windows.Win32`, `Tenon.Infra.Windows.Form`, `Tenon.Windows.Extensions` |
+
+> Package names match the projects under `src/`; a few recent packages are not on NuGet yet and can be packed from source. Abstraction packages are not meant to be used alone — pair them with one implementation.
 
 ## Quick Start
 
-**Requirements:** .NET 9.0 SDK
+**Requirements:** [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
 
 ```bash
 git clone https://github.com/YanZhiwei/Tenon.git
 cd Tenon/src
-dotnet restore && dotnet build && dotnet test
+dotnet restore
+dotnet build
+dotnet test
 ```
 
-Run samples:
+Run a sample:
 
 ```bash
-cd samples/ConsulSample   # or any project under samples/
-dotnet run
+dotnet run --project samples/OpenApiSample
 ```
 
-See [Development Guide](docs/development-guide.md) for details.
+> Integration tests under `test/` depend on Redis, MySQL, Consul, and other external services. RabbitMQ samples work the same way — start the services described in their `appsettings.json` first.
 
----
+## Usage
 
-## Project Structure
-
-```
-Tenon/
-├── src/                    # Main source (Tenon.sln)
-│   ├── Abstractions/       # Abstractions for each capability
-│   ├── Extensions/         # ASP.NET Core, EF Core, FluentValidation extensions and DI
-│   ├── Infrastructures/    # Consul, Redis, RabbitMQ, Serilog, Polly, Castle, etc.
-│   ├── Helpers/ & Models/  # Shared utilities and models
-│   └── Tenon.*             # Implementations (Repository, Caching, BloomFilter, EventBus.Cap, etc.)
-├── samples/                # Runnable samples
-├── test/                   # Unit and integration tests
-└── docs/                   # Project documentation
-```
-
-See also [Source Tree Analysis](docs/source-tree-analysis.md) and [Architecture Patterns](docs/architecture-patterns.md).
-
----
-
-## Sample Projects
-
-| Sample | Description |
-|--------|-------------|
-| [ConsulSample](samples/ConsulSample) | Consul service discovery |
-| [ConsulRefitSample](samples/ConsulRefitSample) | Consul + Refit client |
-| [SnowflakeSample](samples/SnowflakeSample) | Distributed ID (Snowflake) |
-| [OpenApiSample](samples/OpenApiSample) | OpenAPI / Swagger |
-| [HangfireSample](samples/HangfireSample) | Background jobs (Hangfire) |
-| [MultiTenantSample](samples/MultiTenantSample) | Multi-tenant data access |
-| [FluentValidationSample](samples/FluentValidationSample) | FluentValidation |
-| [FileUploadSample](samples/FileUploadSample) | File upload |
-| [RabbitMqDirectExchangeSample](samples/RabbitMq/RabbitMqDirectExchangeSample) | RabbitMQ direct exchange |
-| [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + event bus |
-| [Windows](samples/Windows/) | HookSample, Win32Sample |
-
----
-
-## Usage Examples
-
-### Data Access (EF Core + Repository)
-
-Entities inherit `EfBasicAuditEntity`; DbContext inherits `MySqlDbContext`. In `OnModelCreating`, configure tables and `ApplyConfigurations`.
-
-**Registration:**
+### Distributed cache
 
 ```csharp
-services.AddEfCoreMySql<MySqlTestDbContext>(configuration.GetSection("MySql"));
+// Redis (with built-in System.Text.Json serialization)
+services.AddRedisStackExchangeCache(configuration.GetSection("Redis"));
+
+// Or register the abstraction and choose a store per environment
+// services.AddCaching(options => options.UseRedisStackExchange(configuration.GetSection("Redis")));
+// services.AddInMemoryCache();   // development and unit tests
 ```
 
-**Using the repository:**
-
 ```csharp
-public class Blog : EfBasicAuditEntity, IConcurrency
+var cached = await _cacheProvider.GetAsync<UserDto>("user:1");
+if (cached.HasValue)
 {
-    public string Url { get; set; } = default!;
-    public int Rating { get; set; }
-    public byte[] RowVersion { get; set; } = default!;
+    return cached.Value;
 }
 
-// Inject IRepository<Blog, long>
-var list = await _blogRepository.GetListAsync(b => b.Rating > 0);
-var entity = await _blogRepository.GetAsync(1);
-await _blogRepository.InsertAsync(new Blog { Url = "https://example.com", Rating = 5 });
+await _cacheProvider.SetAsync("user:1", user, TimeSpan.FromMinutes(10));
 ```
 
-### Distributed Cache (Redis)
+### Cache interceptor (AOP)
 
-**Registration:**
+Interfaces that inherit `ICacheableService` can be registered by assembly scan; annotate methods with `[CachingAbl]` and the Castle proxy checks the cache first, executes the original method on a miss, and writes the result back. The implementation class stays unchanged.
 
 ```csharp
-services.AddSystemTextJsonSerializer()
-    .AddRedisStackExchangeProvider(configuration.GetSection("Redis"));
-// Multiple instances: AddKeyedRedisStackExchangeProvider(key, configuration.GetSection("Redis2"))
+services.AddCachedProxyServices<IUserService, UserService>();
+// Or scan by convention: services.AddProxiesFromAssembly(typeof(UserService).Assembly);
+
+public interface IUserService : ICacheableService
+{
+    [CachingAbl(ExpirationInSec = 60)]
+    Task<UserDto> GetByIdAsync(long id);
+}
 ```
 
-**Usage (inject `ICacheProvider`):**
+Use `[CachingEvict]` on write operations to invalidate the affected cache entries.
 
-```csharp
-await _cacheProvider.SetAsync("user:1", userDto, TimeSpan.FromMinutes(10));
-var value = await _cacheProvider.GetAsync<UserDto>("user:1");
-if (value.HasValue) { /* use value.Value */ }
-```
-
-### Cache Interceptor (AOP)
-
-Apply caching to methods via Castle dynamic proxy: check cache first, execute method on miss, then write back.
-
-```csharp
-// After registering interceptor and ICacheProvider, annotate interface methods
-[CachingAbl(ExpirationInSec = 60)]
-Task<UserDto> GetByIdAsync(long id);
-```
-
-### Distributed Lock
-
-**Registration:**
+### Distributed lock
 
 ```csharp
 services.AddRedisStackExchangeDistributedLocker(configuration.GetSection("Redis"));
 ```
 
-**Usage (inject `IDistributedLocker`):**
-
 ```csharp
-var key = "lock:order:123";
+const string key = "lock:order:123";
 if (await _distributedLocker.LockTakeAsync(key, timeoutSeconds: 10))
 {
     try
     {
-        // Do work
+        // do work
     }
     finally
     {
@@ -186,30 +134,62 @@ if (await _distributedLocker.LockTakeAsync(key, timeoutSeconds: 10))
 }
 ```
 
-### Bloom Filter
+### Bloom filter
 
-**Registration:**
+Built on the RedisBloom module, it answers "definitely absent / possibly present" — useful for cache-penetration protection.
 
 ```csharp
-services.AddBloomFilter(opt =>
+services.AddBloomFilter(options =>
 {
-    opt.Name = "test";
-    opt.Capacity = 1000;
-    opt.ErrorRate = 0.01;
-    opt.UseRedisStackExchange(configuration.GetSection("Redis"));
+    options.Name = "user-filter";
+    options.Capacity = 100_000;
+    options.ErrorRate = 0.01;
+    options.UseRedisStackExchange(configuration.GetSection("Redis"));
 });
 ```
 
-**Usage (inject `IBloomFilter`):**
-
 ```csharp
 await _bloomFilter.AddAsync("userId:1001");
-var exists = await _bloomFilter.ExistsAsync("userId:1001");
+
+// false: definitely absent; true: possibly present (subject to the error rate)
+var mightExist = await _bloomFilter.ExistsAsync("userId:1001");
 ```
 
-### Distributed ID (Snowflake)
+### Data access (EF Core + Repository)
 
-**Registration:**
+```csharp
+services.AddEfCoreMySql<AppDbContext>(configuration.GetSection("MySql"));
+```
+
+```csharp
+public class Blog : EfFullAuditableEntity, IConcurrency
+{
+    public string Url { get; set; } = default!;
+    public int Rating { get; set; }
+    public byte[] RowVersion { get; set; } = default!;
+}
+
+// Inject IRepository<Blog, long>
+var list = await _blogRepository.GetListAsync(b => b.Rating > 0);
+var blog = await _blogRepository.GetAsync(1);
+await _blogRepository.InsertAsync(new Blog { Url = "https://example.com", Rating = 5 });
+```
+
+Entity base classes provide audit fields and soft-delete flags, while `IConcurrency` adds optimistic concurrency; the `AddEfCore*` / `AddTenantEfCore` registration hooks up the auditing, soft-delete, and concurrency interceptors.
+
+### Multi-tenancy
+
+Entities inherit `EfTenantEntity`, you implement `IEfTenantResolver`, and the DbContext inherits `TenantDbContext` (which applies the tenant query filter automatically). Register with `AddTenantEfCore<TDbContext>()`:
+
+```csharp
+services.AddTenantEfCore<AppDbContext>(
+    configuration.GetSection("DbOptions"),
+    options => options.UseSqlite(configuration["DbOptions:ConnectionString"]));
+```
+
+Repositories expose the tenant query methods on `ITenantRepository<,,>` (such as `GetListForCurrentTenantAsync()`); `EfTenantRepository` additionally offers `CurrentTenantId`, `ChangeTenant(tenantId)`, and `DisableTenantFilter()`. See [MultiTenantSample](samples/MultiTenantSample) for the full example.
+
+### Distributed ID (Snowflake)
 
 ```csharp
 services.AddDistributedId(options =>
@@ -219,23 +199,27 @@ services.AddDistributedId(options =>
 });
 ```
 
-**Usage (inject `IDGenerator`):**
-
 ```csharp
 var id = _idGenerator.GetNextId();
 ```
 
-### Event Bus (CAP)
+Worker IDs are allocated through Redis, avoiding conflicts across instances. See [SnowflakeSample](samples/SnowflakeSample).
 
-Requires DotNetCore.CAP configuration (`AddCap`, etc.). Inject `IEventBusPublisher` for publishing; message types inherit `EventBusDescriptor`.
+### Event bus
+
+Inject `IEventBusPublisher` to publish; message types inherit `EventBusDescriptor`. Subscriptions and storage are handled by [DotNetCore.CAP](https://github.com/dotnetcore/CAP).
 
 ```csharp
-await _eventBusPublisher.PublishAsync(new OrderCreatedDescriptor { Id = id, EventSource = "Order" });
+await _eventBusPublisher.PublishAsync(new OrderCreatedDescriptor
+{
+    Id = id,
+    EventSource = "Order"
+});
 ```
 
-### WebAPI (Authentication and base Controller)
+### Web API and authentication
 
-Inherit `AbstractController`, use `[AuthorizeScope]` with JWT Bearer. User context is populated in `ConfigureJwtBearerAuthenticationOptions<IdentityAuthenticationHandler>` `OnTokenValidated`. See [docs](docs/) and samples for details.
+Inherit `AbstractController` for consistent ProblemDetails responses; use `[AuthorizeScope]` for scope-based authorization, with the user context populated in JWT `OnTokenValidated`.
 
 ```csharp
 [Route("api/[controller]")]
@@ -249,19 +233,52 @@ public class UserController : AbstractController
 }
 ```
 
-### Multi-Tenancy
+## Repository Layout
 
-Entities inherit `EfTenantEntity`; implement `IEfTenantResolver`; DbContext inherits `TenonDbContext` and calls `modelBuilder.ApplyTenantFilter()`. Repository provides `GetListForCurrentTenantAsync()`, `ChangeTenant(tenantId)`, `DisableTenantFilter()`. See [MultiTenantSample](samples/MultiTenantSample) and [MultiTenant.md](docs/MultiTenant.md) for full examples.
+```
+Tenon/
+├── src/
+│   ├── Abstractions/       # Contracts: caching, locking, bloom filter, event bus, distributed ID, mapping…
+│   ├── Extensions/         # ASP.NET Core / EF Core / FluentValidation / Serilog / Hangfire extensions
+│   ├── Infrastructures/    # Consul, Redis, RabbitMQ, Polly, Serilog, Swagger
+│   ├── Helpers/ & Models/  # Shared helpers and models
+│   └── Tenon.*/            # Implementations: Repository, Caching, BloomFilter, EventBus…
+├── samples/                # Runnable samples
+├── test/                   # Unit and integration tests
+├── openspec/               # Specs and change proposals (spec-driven development)
+└── .github/workflows/      # CI build and NuGet publishing
+```
 
----
+## Samples
 
-## Documentation and Versioning
+| Sample | Description |
+|--------|-------------|
+| [ConsulSample](samples/ConsulSample) | Consul service discovery |
+| [ConsulRefitSample](samples/ConsulRefitSample) | Consul + Refit client |
+| [SnowflakeSample](samples/SnowflakeSample) | Distributed ID (Snowflake) |
+| [OpenApiSample](samples/OpenApiSample) | OpenAPI / Scalar |
+| [HangfireSample](samples/HangfireSample) | Background jobs (Hangfire) |
+| [MultiTenantSample](samples/MultiTenantSample) | Multi-tenant data access |
+| [FluentValidationSample](samples/FluentValidationSample) | FluentValidation and localization |
+| [FileUploadSample](samples/FileUploadSample) | File upload and validation |
+| [RabbitMqDirectExchangeSample](samples/RabbitMq/RabbitMqDirectExchangeSample) | RabbitMQ direct exchange |
+| [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + event bus |
+| [Windows](samples/Windows/) | HookSample, Win32Sample |
 
-- **Documentation:** [docs/index.md](docs/index.md) (tech stack, architecture, source tree, development and deployment guides)
-- **Versioning:** Managed by `src/version.props`; NuGet packages are produced with `dotnet pack` in Release mode.
+## Build and Release
 
----
+- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore` + `build`) on .NET 9.
+- **NuGet**: the [Publish](.github/workflows/nuget_publish.yml) workflow is triggered manually; it packs in Release and pushes to NuGet (samples and tests excluded).
+- **Versioning**: managed in `src/version.props`; currently `0.0.1-alpha`, so APIs may change. Package metadata lives in `src/nuget.props`.
+
+## Contributing
+
+1. Fork the repository and branch off `dev`.
+2. Make sure `dotnet build` passes and add or update tests for your change.
+3. Open a pull request against `dev` describing the motivation and impact.
+
+For larger changes, please open an issue first, or add a change proposal under `openspec/` so the spec and acceptance criteria are agreed before implementation.
 
 ## License
 
-MIT
+[MIT](LICENSE) © YanZhiwei
