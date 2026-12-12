@@ -245,9 +245,12 @@ Tenon/
 │   └── Tenon.*/            # Implementations: Repository, Caching, BloomFilter, EventBus…
 ├── samples/                # Runnable samples
 ├── test/                   # Unit and integration tests
+├── docs/                   # Architecture and design docs
 ├── openspec/               # Specs and change proposals (spec-driven development)
 └── .github/workflows/      # CI build and NuGet publishing
 ```
+
+See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs.
 
 ## Samples
 

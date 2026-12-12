@@ -245,9 +245,12 @@ Tenon/
 │   └── Tenon.*/            # 各能力的实现包：Repository、Caching、BloomFilter、EventBus…
 ├── samples/                # 可运行的示例项目
 ├── test/                   # 单元测试与集成测试
+├── docs/                   # 架构与设计文档
 ├── openspec/               # 规格与变更提案（规格驱动开发）
 └── .github/workflows/      # CI 构建与 NuGet 发布
 ```
+
+分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)。
 
 ## 示例项目
 
