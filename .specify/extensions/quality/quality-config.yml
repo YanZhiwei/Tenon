@@ -1,0 +1,70 @@
+schema_version: "1.0"
+
+# Repository-specific commands and paths for Tenon.
+policy_sources:
+  architecture:
+    - AGENTS.md
+    - .specify/memory/constitution.md
+    - docs/README.md
+    - docs/architecture.md
+    - docs/architecture/repository-map.md
+  style:
+    - docs/development/csharp-conventions.md
+    - src/.editorconfig
+
+# Each named standard states who decides it and how the decision is evidenced.
+standards:
+  - id: dotnet-build-and-test
+    owner: quality
+    mechanism: "dotnet build / dotnet test commands in the dotnet profile below"
+  - id: architecture-layering
+    owner: review
+    mechanism: "speckit.review.standards against docs/architecture.md and docs/architecture/repository-map.md"
+  - id: duplication-and-surface-area
+    owner: simplify
+    mechanism: "speckit.simplify.scan before final review"
+  - id: architecture-decisions
+    owner: adr
+    mechanism: "speckit.decision.propose and speckit.decision.finalize against docs/decisions/README.md"
+
+# One profile for the repository's only product language family (.NET / C#).
+profiles:
+  - id: dotnet
+    match:
+      - "src/**/*.cs"
+      - "src/**/*.csproj"
+      - "src/**/*.props"
+      - "src/**/*.sln"
+      - "src/**/*.config"
+      - "src/**/*.json"
+      - "samples/**/*.cs"
+      - "samples/**/*.csproj"
+      - "samples/**/*.config"
+      - "samples/**/*.json"
+      - "test/**/*.cs"
+      - "test/**/*.csproj"
+      - "test/**/*.json"
+    discovery_files:
+      - src/Tenon.sln
+      - src/common.props
+      - src/nuget.props
+      - src/version.props
+      - src/.editorconfig
+    commands:
+      build: "dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json"
+      test: "dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json"
+    rules:
+      nullable: "nullable reference types enabled in src/common.props"
+      warnings: "build warnings are reported, not treated as errors (format/lint/analyzer gates not configured)"
+
+unprofiled_changed_paths: block
+# Non-source or installation-owned paths outside SD's governed product quality scope.
+excluded_paths:
+  - "docs/**"
+  - "openspec/**"
+  - "*.md"
+  - "**/*.md"
+  - ".github/**"
+  - ".specify/**"
+  - ".opencode/**"
+reuse_passing_hooks: true

@@ -250,7 +250,11 @@ Tenon/
 └── .github/workflows/      # CI 构建与 NuGet 发布
 ```
 
-分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)。
+分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)；文档规则与索引见
+[文档规则](docs/README.md)，模块职责见 [仓库地图](docs/architecture/repository-map.md)，
+质量入口见 [质量门](docs/development/quality-gates.md)，C# 约定见
+[C# 与 .NET 约定](docs/development/csharp-conventions.md)，长期决策见
+[架构决策](docs/decisions/README.md)。
 
 ## 示例项目
 

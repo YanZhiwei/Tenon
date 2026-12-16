@@ -250,7 +250,7 @@ Tenon/
 └── .github/workflows/      # CI build and NuGet publishing
 ```
 
-See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs.
+See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs; [Documentation rules](docs/README.md) for the documentation index, [Repository map](docs/architecture/repository-map.md) for module ownership, [Quality gates](docs/development/quality-gates.md) for verification commands, [C# and .NET conventions](docs/development/csharp-conventions.md) for code rules, and [Architecture decisions](docs/decisions/README.md) for ADR policy.
 
 ## Samples
 

@@ -1,0 +1,6 @@
+catalogs:
+- name: speckit-delivery
+  url: https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.10.1/catalogs/extensions.json
+  priority: 10
+  install_allowed: true
+  description: ''

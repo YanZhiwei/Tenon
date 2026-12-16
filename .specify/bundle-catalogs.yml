@@ -1,0 +1,6 @@
+schema_version: '1.0'
+catalogs:
+- id: speckit-delivery
+  url: https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.10.1/catalogs/bundles.json
+  priority: 10
+  install_policy: install-allowed
