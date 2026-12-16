@@ -7,4 +7,4 @@ namespace Tenon.Hangfire.Extensions.Caching;
 /// </summary>
 public interface IHangfireCacheProvider : ICacheProvider
 {
-} 
+}

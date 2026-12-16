@@ -42,7 +42,7 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
             }
 
             // 从请求头中获取租户ID
-            if (httpContext.Request.Headers.TryGetValue("X-TenantId", out var tenantIdHeader) && 
+            if (httpContext.Request.Headers.TryGetValue("X-TenantId", out var tenantIdHeader) &&
                 long.TryParse(tenantIdHeader, out var tenantId))
             {
                 return tenantId;
@@ -70,7 +70,7 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
             }
 
             // 从请求头中获取用户ID
-            if (httpContext.Request.Headers.TryGetValue("X-UserId", out var userIdHeader) && 
+            if (httpContext.Request.Headers.TryGetValue("X-UserId", out var userIdHeader) &&
                 long.TryParse(userIdHeader, out var userId))
             {
                 return userId;
@@ -83,7 +83,7 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
             _currentUserId = value;
         }
     }
-    
+
     /// <summary>
     /// 获取或设置当前租户标识
     /// </summary>
@@ -92,7 +92,7 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
         get => _currentTenantId;
         set => _currentTenantId = value;
     }
-    
+
     /// <summary>
     /// 获取或设置是否启用租户过滤
     /// </summary>
@@ -110,13 +110,13 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
     {
         var previousState = _filterEnabled;
         _filterEnabled = false;
-        
+
         return new DisposeAction(() =>
         {
             _filterEnabled = previousState;
         });
     }
-    
+
     /// <summary>
     /// 启用租户过滤
     /// </summary>
@@ -134,7 +134,7 @@ public class HttpContextTenantResolver : IEfTenantResolver, ITenantFilterable<lo
     {
         var previousTenantId = _currentTenantId;
         _currentTenantId = tenantId;
-        
+
         return new DisposeAction(() =>
         {
             _currentTenantId = previousTenantId;

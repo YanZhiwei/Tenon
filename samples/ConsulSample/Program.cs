@@ -25,7 +25,7 @@ namespace ConsulSample
             builder.Services.AddSingleton<IWebApiServiceDescriptor>(serviceInfo);
             builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             var app = builder.Build();
-           
+
             app.UseConsulRegistrationCenter(() =>
             {
                 var server = app.Services.GetService<IServer>();

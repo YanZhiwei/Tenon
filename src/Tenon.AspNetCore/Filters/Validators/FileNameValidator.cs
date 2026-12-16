@@ -16,4 +16,4 @@ public class FileNameValidator : IFileValidator
 
         return FileValidationResult.Success();
     }
-} 
+}

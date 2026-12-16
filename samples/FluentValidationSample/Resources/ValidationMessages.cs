@@ -19,4 +19,4 @@ public class ValidationMessages
     {
         return ResourceManager.GetString(name) ?? name;
     }
-} 
+}

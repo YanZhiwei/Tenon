@@ -37,7 +37,7 @@ public static class ComboBoxHelper
             if (displayProperty != null) displayProperty.SetValue(obj, displayText, null);
         }
 
-        list.Insert(0, (T) obj);
+        list.Insert(0, (T)obj);
     }
 
     #endregion Methods

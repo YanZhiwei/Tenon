@@ -19,4 +19,4 @@ public enum AuthenticationType
     ///     OAuth2 认证
     /// </summary>
     OAuth2
-} 
+}

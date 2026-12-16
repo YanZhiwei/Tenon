@@ -4,7 +4,7 @@
 > - Version: 1.0.0（初始化审阅后按项目事实优化表述，未变更原则集合）
 > - Principles: 五项核心原则保持一致：可读性优先、内聚设计、DRY 与清晰所有权、可测试契约与精确类型、简洁增量与证据
 > - Added/updated: `AGENTS.md`、`docs/README.md`、`docs/decisions/README.md`、`docs/architecture/repository-map.md`、`docs/development/quality-gates.md`、`docs/development/csharp-conventions.md`
-> - Follow-up TODOs: 格式/lint/analyzer 门禁、CI 测试步骤、外部服务集成测试
+> - Follow-up TODOs: 外部服务集成测试、全量 analyzer 规则、可空性/XML 警告清零
 
 ## Core Principles
 
@@ -115,11 +115,14 @@ SDK、网络、文件、数据库、进程边界使用真实实现、临时资�
 隔离、外部数据出站和敏感信息的专项验证。
 
 质量门只依据实际配置并执行的命令判定。当前机械入口为
-`dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json` 与
+`dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json`、
+`dotnet format whitespace|style|analyzers --verify-no-changes --no-restore` 与
 `dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json`
-（3 个测试项目、39 个测试）；格式/lint/analyzer 与 CI 测试步骤尚未配置，属于已记录
-缺口。工具、源码或环境缺失时必须标为未执行、待配置或 blocked，不能以空脚本、零测试
-或命令文本代替通过。实际入口与限制由 `docs/development/quality-gates.md` 拥有。
+（3 个测试项目、39 个测试）；格式/样式/选定 analyzer 规则与 CI 测试步骤已配置，
+`src/.editorconfig` 中选定 CA 规则为错误。外部服务集成测试、全量 analyzer 规则与
+可空性/XML 警告清零仍为已记录缺口。工具、源码或环境缺失时必须标为未执行、待配置或
+blocked，不能以空脚本、零测试或命令文本代替通过。实际入口与限制由
+`docs/development/quality-gates.md` 拥有。
 
 机械检查与标准审查分别记录。标准审查检查可读性、DRY、拥有者、目录与依赖方向、类型、
 公共契约、权限、数据边界及无关改动；Feature 和较高风险 Bugfix 安排独立审查并遵守

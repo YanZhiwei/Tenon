@@ -67,4 +67,4 @@ public class LoginAttemptTracker : ILoginAttemptTracker
     }
 
     private static string GetKey(string username) => $"{KeyPrefix}{username}";
-} 
+}

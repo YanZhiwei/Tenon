@@ -274,7 +274,7 @@ Tenon/
 
 ## 构建与发布
 
-- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore` 与 `build`。
+- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore`、`build`、`test` 与格式/代码样式/analyzer 校验。
 - **NuGet**：手动触发 [Publish](.github/workflows/nuget_publish.yml) 工作流，以 Release 配置打包并发布（自动排除 samples 与 tests）。
 - **版本**：由 `src/version.props` 统一管理，当前为 `0.0.1-alpha`，API 可能调整；包元数据见 `src/nuget.props`。
 

@@ -68,4 +68,4 @@ public abstract class SearchPagedDto : IDto
         };
         set => _pageSize = value;
     }
-} 
+}

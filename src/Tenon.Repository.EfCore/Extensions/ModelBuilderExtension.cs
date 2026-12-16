@@ -25,5 +25,5 @@ public static class ModelBuilderExtension
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
             }
     }
-    
+
 }

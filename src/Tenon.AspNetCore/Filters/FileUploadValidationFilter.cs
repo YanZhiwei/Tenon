@@ -22,15 +22,15 @@ public class FileUploadValidationFilter : IAsyncActionFilter
         var files = ExtractFilesFromContext(context);
 
         foreach (var file in files)
-        foreach (var validator in _validators)
-        {
-            var result = validator.Validate(file);
-            if (result.HasError)
+            foreach (var validator in _validators)
             {
-                context.Result = result.ToProblemDetails();
-                return;
+                var result = validator.Validate(file);
+                if (result.HasError)
+                {
+                    context.Result = result.ToProblemDetails();
+                    return;
+                }
             }
-        }
 
         await next();
     }

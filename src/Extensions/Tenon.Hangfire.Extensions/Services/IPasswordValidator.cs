@@ -14,4 +14,4 @@ public interface IPasswordValidator
     /// <param name="options">认证选项</param>
     /// <returns>验证结果</returns>
     bool ValidatePassword(string password, AuthenticationOptions options);
-} 
+}

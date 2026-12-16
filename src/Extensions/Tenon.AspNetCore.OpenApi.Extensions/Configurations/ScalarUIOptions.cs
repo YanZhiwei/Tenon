@@ -101,7 +101,7 @@ public class ScalarThemeOptions : IValidatableObject
 
     private static bool IsValidHexColor(string color)
     {
-        return !string.IsNullOrEmpty(color) && 
+        return !string.IsNullOrEmpty(color) &&
                System.Text.RegularExpressions.Regex.IsMatch(color, @"^#[0-9A-Fa-f]{6}$");
     }
-} 
+}

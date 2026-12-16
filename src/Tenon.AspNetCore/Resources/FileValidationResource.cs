@@ -12,4 +12,4 @@ public static class FileValidationResource
     public const string InvalidFileName = "Invalid File Name";
     public const string FileNameEmpty = "File name cannot be empty";
     public const string FileNameInvalidChars = "File name contains invalid characters";
-} 
+}

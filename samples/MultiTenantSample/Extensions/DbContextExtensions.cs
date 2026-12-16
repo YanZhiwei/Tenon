@@ -24,10 +24,10 @@ public static class DbContextExtensions
         {
             return filterableTenant.DisableTenantFilter();
         }
-        
+
         return new DisposeAction(() => { });
     }
-    
+
     /// <summary>
     /// 切换租户
     /// </summary>
@@ -41,7 +41,7 @@ public static class DbContextExtensions
         {
             return filterableTenant.ChangeTenant(tenantId);
         }
-        
+
         return new DisposeAction(() => { });
     }
 }

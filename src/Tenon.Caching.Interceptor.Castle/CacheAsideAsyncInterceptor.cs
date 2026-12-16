@@ -93,12 +93,12 @@ public sealed class CacheAsideAsyncInterceptor(
                 result = await CachingEvictInterceptAsync<TResult>(metaData, invocation, evictAttribute);
                 break;
             default:
-            {
-                invocation.Proceed();
-                var task = (Task<TResult>)invocation.ReturnValue;
-                result = await task;
-                break;
-            }
+                {
+                    invocation.Proceed();
+                    var task = (Task<TResult>)invocation.ReturnValue;
+                    result = await task;
+                    break;
+                }
         }
 
         return result;

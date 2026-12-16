@@ -11,7 +11,7 @@ public sealed class CommaDelimitedArrayDocumentTransformer : IOpenApiDocumentTra
         CancellationToken cancellationToken)
     {
         document.Components ??= new OpenApiComponents();
-        
+
         if (document.Components.Schemas != null)
         {
             var arraySchemas = document.Components.Schemas

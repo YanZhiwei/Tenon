@@ -136,7 +136,7 @@ public static class ServiceCollectionExtension
     {
         if (fileUploadSection == null)
             throw new ArgumentNullException(nameof(fileUploadSection));
-            
+
         var fileUploadOptions = fileUploadSection.Get<FileUploadOptions>();
         if (fileUploadOptions == null)
             throw new ArgumentNullException(nameof(fileUploadOptions));

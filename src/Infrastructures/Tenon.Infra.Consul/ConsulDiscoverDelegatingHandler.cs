@@ -19,7 +19,7 @@ public sealed class ConsulDiscoverDelegatingHandler(
             throw new NullReferenceException(nameof(request.RequestUri));
         try
         {
-            var baseUri = await _serviceDiscoveryProvider.GetSingleHealthServiceAsync();
+            var baseUri = await _serviceDiscoveryProvider.GetSingleHealthServiceAsync(cancellationToken);
             if (string.IsNullOrWhiteSpace(baseUri))
                 throw new NullReferenceException($"{currentUri.Host} does not contain helath service address!");
             var realRequestUri = new Uri($"{currentUri.Scheme}://{baseUri}{currentUri.PathAndQuery}");

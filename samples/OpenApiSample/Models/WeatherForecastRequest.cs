@@ -20,4 +20,4 @@ public class WeatherForecastRequest
     /// <example>[1, 2, 3]</example>
     [Required]
     public int[] Days { get; set; } = Array.Empty<int>();
-} 
+}

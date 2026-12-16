@@ -270,7 +270,7 @@ See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for 
 
 ## Build and Release
 
-- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore` + `build`) on .NET 9.
+- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore`, `build`, `test`, and format/style/analyzer checks) on .NET 9.
 - **NuGet**: the [Publish](.github/workflows/nuget_publish.yml) workflow is triggered manually; it packs in Release and pushes to NuGet (samples and tests excluded).
 - **Versioning**: managed in `src/version.props`; currently `0.0.1-alpha`, so APIs may change. Package metadata lives in `src/nuget.props`.
 

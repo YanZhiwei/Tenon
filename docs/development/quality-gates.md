@@ -1,17 +1,21 @@
 # Tenon 质量门
 
 本文件拥有 Tenon 的实际检查入口、前提、责任边界和已知限制。语言语义约定见
-`docs/development/csharp-conventions.md`，机械阈值以项目原生工具配置为准。
+`docs/development/csharp-conventions.md`，机械配置以 `src/.editorconfig`、
+`src/common.props` 和项目文件为准。
 
 ## 1. 本地验收入口
 
-从仓库根执行。命令、前提和平台限制来自已核实的项目文件与 CI：
+从仓库根执行。`format`/`style`/`analyzers` 使用 `--no-restore`，需要先完成还原或
+构建（质量 Profile 中 `build` 先运行；CI 显式执行 restore）：
 
 | 范围 | 命令 | 前提 | 说明 |
 | --- | --- | --- | --- |
-| 构建与编译类型检查 | `dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json` | .NET SDK 支持 `net9.0`（CI 使用 9.0.x；本机已验证 11.0.101 SDK 可构建） | 构建解决方案内 56 个源码项目、12 个示例项目和 3 个测试项目（共 71 个）；当前 0 错误，存在若干可空性/XML 注释警告（未作为错误门禁）。`RestoreSources` 用于屏蔽与本项目无关的本地 NuGet 源配置 |
+| 构建、编译类型与 analyzer 错误 | `dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json` | .NET SDK 支持 `net9.0`（CI 使用 9.0.x；本机已验证 11.0.101 SDK） | 构建解决方案 56 个源码项目、12 个示例项目、3 个测试项目（共 71 个）；当前 0 错误、294 个警告（主要是可空性与 XML 注释）。`RestoreSources` 屏蔽与本项目无关的本地 NuGet 源配置 |
+| 格式（空白与布局） | `dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore` | 已还原/构建；`src/.editorconfig` | 校验缩进（4 空格）、尾随空白、换行与 C# 布局；当前基线通过（已清理 90 个文件的空白格式） |
+| 代码样式 | `dotnet format style src/Tenon.sln --verify-no-changes --no-restore` | 同上 | 当前校验字段/属性/方法/事件访问不加 `this.` 等样式规则（`warning`）；`src/common.props` 启用 `EnforceCodeStyleInBuild` |
+| 选定 Analyzer 规则 | `dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error` | 同上 | `src/.editorconfig` 将选定 .NET analyzer 规则设为 `error`：`CA1825`、`CA1849`、`CA1854`、`CA2016`、`CA2211`、`CA5350`、`CA5359`、`CA5364`；`dotnet build` 同样会因这些规则失败 |
 | 单元测试 | `dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json` | 同上；无需外部 Redis/MySQL/Consul 服务 | 3 个 xUnit 测试项目共 39 个测试，2026-12-16 本机实测全部通过：`Tenon.Caching.InMemoryTests` 6、`Tenon.Caching.Interceptor.CastleTests` 28、`Tenon.Infra.ConsulTests` 5 |
-| 格式与 lint | 未配置 | 项目未启用 `dotnet format`、第三方 analyzer 或 lint CI | 已知缺口；`src/.editorconfig` 仅有一条 `IDE0058` 偏好，不是强制格式门禁 |
 | 文档与治理 | `python .specify/extensions/docs-sync/scripts/readme_structure.py README.md README.en.md --docs-root docs` | Python 3.11+、Git | 校验 README 标题、目录、本地链接、新增 `docs/` 页面登记；并执行 `git diff --check` |
 | 打包（手动） | `.github/workflows/nuget_publish.yml` 的 Release 构建/打包/推送步骤 | .NET 9 SDK、Windows runner、`NUGET_API_KEY` | 手动触发，排除 Sample/Tests；未在初始化中执行发布验证 |
 
@@ -24,7 +28,7 @@
 
 | 规则类型 | 执行或审查拥有者 | 权威来源 |
 | --- | --- | --- |
-| 格式、lint、编译类型、测试收集 | 项目原生工具与 CI（格式/lint 未配置） | `src/common.props`、`src/nuget.props`、`src/version.props`、`src/.editorconfig`、各 `*.csproj`、`src/Tenon.sln` |
+| 格式、代码样式、选定 analyzer、编译类型、测试收集 | 项目原生工具与 CI（`dotnet format`、`dotnet build`、`dotnet test`） | `src/.editorconfig`、`src/common.props`、`src/nuget.props`、`src/version.props`、各 `*.csproj`、`src/Tenon.sln` |
 | 测试边界、替身与覆盖策略 | 各语言测试约定与质量检查 | `docs/development/csharp-conventions.md`、`docs/architecture.md` |
 | DRY、职责、依赖方向、公共契约 | Standards Review、Simplify 或 ADR | `docs/README.md`、`docs/architecture.md`、`docs/architecture/repository-map.md`、`docs/decisions/README.md` |
 | 需求与任务验收 | Spec、Plan、Tasks 与项目验收流程 | Spec Kit Feature 工件（`ephemeral` 本地管理） |
@@ -65,21 +69,23 @@
 
 ## 4. CI 与已知限制
 
-- **CI 构建**：`.github/workflows/dotnet.yml` 在推送到 `dev` 或向 `dev` 提交 PR 时在
-  `ubuntu-latest` 使用 .NET 9.0.x，在 `src/` 目录执行 `dotnet restore` 与
-  `dotnet build --no-restore`。
+- **CI 构建与检查**：`.github/workflows/dotnet.yml` 在推送到 `dev` 或向 `dev` 提交 PR
+  时在 `ubuntu-latest` 使用 .NET 9.0.x：`src/` 下执行 `dotnet restore`、
+  `dotnet build --no-restore --nologo`、`dotnet test --no-build --nologo -v minimal`，
+  随后从仓库根执行 `dotnet format` 的 whitespace、style 与 analyzers
+  （`--severity error`）校验；使用 `actions/checkout@v4`、`actions/setup-dotnet@v4`。
 - **NuGet 发布**：`.github/workflows/nuget_publish.yml` 为手动 `workflow_dispatch`，
   在 `windows-latest` 以 Release 构建、打包并排除 Sample/Tests 后推送到 nuget.org，
   需要 `NUGET_API_KEY` secret；未在初始化中执行。
 - **依赖/外部服务边界**：CI 未缓存 NuGet；示例中的部分项目需要 Redis、MySQL、SQLite、
-  Consul、RabbitMQ 等外部服务，CI 只构建不启动外部服务。
-- **当前不可在本机或 CI 完整执行的检查**：
-  - 格式/lint/静态分析：未配置工具与 CI 步骤；需先选定规则再加入 Quality Profile。
-  - 测试 CI 步骤：`dotnet.yml` 未运行 `dotnet test`；39 个单元测试仅本机验证通过，
-    远端 CI 尚未覆盖。
-  - Redis/MySQL 等外部服务集成测试：当前受跟踪测试工程未包含；需在隔离环境补齐并
-    配置依赖服务。
-  - NuGet 发布：需要 secret 与人工授权触发。
+  Consul、RabbitMQ 等外部服务，CI 只构建/运行不依赖外部服务的单元测试。
+- **已知限制**：
+  - 编译器可空性与 XML 注释警告（当前约 294 个）仍作为警告报告，尚未作为错误门禁。
+  - `.editorconfig` 只强制选定的一组 analyzer 规则；未全量启用 CA2007、CA1062、CA1848
+    等推荐规则（存量违规较多，需要后续分批治理）。
+  - Redis/MySQL 等外部服务集成测试未纳入当前受跟踪测试工程，尚未在 CI 运行；需在
+    隔离环境补齐测试工程并配置依赖服务。
+  - NuGet 发布需要 secret 与人工授权触发，未在 CI 自动执行。
 
 本机通过和远端 CI 通过必须分别报告；平台缺失、工具缺失、`skip`、权限不足或零测试
 不得写成通过。检查范围和证据要求变化时同步更新本文件与 Quality Profile。

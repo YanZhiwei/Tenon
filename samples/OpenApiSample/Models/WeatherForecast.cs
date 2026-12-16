@@ -24,4 +24,4 @@ public class WeatherForecast
     /// 天气概况
     /// </summary>
     public string? Summary { get; set; }
-} 
+}

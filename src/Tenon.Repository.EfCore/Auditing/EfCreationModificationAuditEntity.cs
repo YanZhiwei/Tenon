@@ -9,7 +9,7 @@ public class EfCreationModificationAuditEntity : EfEntity, ICreationModification
     /// 获取或设置创建时间。
     /// </summary>
     public DateTimeOffset CreatedAt { get; set; }
-    
+
     /// <summary>
     /// 获取或设置更新时间。
     /// </summary>

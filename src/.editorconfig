@@ -1,4 +1,41 @@
-﻿[*.cs]
+﻿root = true
 
-# IDE0058: 永远不会使用表达式值
+[*]
+indent_style = space
+indent_size = 4
+tab_width = 4
+trim_trailing_whitespace = true
+
+[*.cs]
+# C# formatting (enforced by dotnet format whitespace)
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_parentheses = false
+
+# Code style (enforced by dotnet format style)
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
 csharp_style_unused_value_expression_statement_preference = unused_local_variable
+dotnet_diagnostic.IDE0058.severity = suggestion
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_prefer_braces = true:suggestion
+
+# Selected .NET analyzers enforced as errors
+dotnet_diagnostic.CA1825.severity = error
+dotnet_diagnostic.CA1849.severity = error
+dotnet_diagnostic.CA1854.severity = error
+dotnet_diagnostic.CA2016.severity = error
+dotnet_diagnostic.CA2211.severity = error
+dotnet_diagnostic.CA5350.severity = error
+dotnet_diagnostic.CA5359.severity = error
+dotnet_diagnostic.CA5364.severity = error

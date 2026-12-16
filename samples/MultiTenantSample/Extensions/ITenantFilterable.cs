@@ -11,7 +11,7 @@ public interface ITenantFilterable<TTenantKey>
     /// </summary>
     /// <returns>可释放对象，用于恢复租户过滤器</returns>
     IDisposable DisableTenantFilter();
-    
+
     /// <summary>
     /// 切换租户
     /// </summary>

@@ -38,7 +38,7 @@ public static class ServiceCollectionExtensions
 
         // 注册 Hangfire 配置
         services.Configure<HangfireOptions>(configuration);
-        
+
         var hangfireOptions = configuration.Get<HangfireOptions>();
         if (hangfireOptions == null)
         {
@@ -78,7 +78,7 @@ public static class ServiceCollectionExtensions
         {
             // 默认配置
             options.WorkerCount = Environment.ProcessorCount * 2; // 工作线程数
-            options.Queues = new[] {"default", "critical"}; // 任务队列
+            options.Queues = new[] { "default", "critical" }; // 任务队列
             options.ServerTimeout = TimeSpan.FromMinutes(5); // 服务器超时
             options.ShutdownTimeout = TimeSpan.FromMinutes(2); // 关闭超时
             options.ServerName = $"Hangfire.Server.{Environment.MachineName}"; // 服务器名称
@@ -116,7 +116,7 @@ public static class ServiceCollectionExtensions
         if (hangfireOptions.IpAuthorization.Enabled)
         {
             logger.LogInformation("IP 授权已启用");
-            
+
             if (!hangfireOptions.IpAuthorization.IsValid())
             {
                 logger.LogWarning("IP 授权配置无效：未配置允许的 IP 地址或 IP 范围");

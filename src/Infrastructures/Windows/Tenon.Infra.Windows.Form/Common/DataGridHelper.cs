@@ -71,7 +71,7 @@ public static class DataGridHelper
     {
         if (dataGrid.DataSource is BindingSource)
         {
-            var source = (BindingSource) dataGrid.DataSource;
+            var source = (BindingSource)dataGrid.DataSource;
             return source.Count;
         }
 
@@ -95,7 +95,7 @@ public static class DataGridHelper
 
             for (var i = 0; i < count; i++)
             {
-                var checkCell = (DataGridViewCheckBoxCell) dataGrid.Rows[i].Cells[columnIndex];
+                var checkCell = (DataGridViewCheckBoxCell)dataGrid.Rows[i].Cells[columnIndex];
                 checkCell.Value = state;
             }
         };
@@ -152,7 +152,7 @@ public static class DataGridHelper
         BindingSource bindingSource;
         if (dataGrid.DataSource is BindingSource)
         {
-            bindingSource = (BindingSource) dataGrid.DataSource;
+            bindingSource = (BindingSource)dataGrid.DataSource;
             bindingSource.AllowNew = true;
 
             foreach (var entity in source) bindingSource.Add(entity);
@@ -178,13 +178,13 @@ public static class DataGridHelper
 
         if (dataGrid.DataSource is BindingSource)
         {
-            bindingSource = (BindingSource) dataGrid.DataSource;
+            bindingSource = (BindingSource)dataGrid.DataSource;
             bindingSource.AllowNew = true;
             bindingSource.Add(item);
         }
         else
         {
-            var dataSource = new List<T>(1) {item};
+            var dataSource = new List<T>(1) { item };
             var bindinglist = new BindingList<T>(dataSource);
             bindingSource = new BindingSource(bindinglist, null);
             dataGrid.DataSource = bindingSource;

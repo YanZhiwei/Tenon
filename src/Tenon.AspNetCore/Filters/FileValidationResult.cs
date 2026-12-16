@@ -40,7 +40,7 @@ public class FileValidationResult
             true,
             StatusCodes.Status413PayloadTooLarge,
             _localizer?.GetLocalizedString(FileValidationResource.FileTooLarge) ?? FileValidationResource.FileTooLarge,
-            _localizer?.GetLocalizedString(FileValidationResource.FileSizeExceedsLimit, maxFileSize / 1024 / 1024) ?? 
+            _localizer?.GetLocalizedString(FileValidationResource.FileSizeExceedsLimit, maxFileSize / 1024 / 1024) ??
             string.Format(FileValidationResource.FileSizeExceedsLimit, maxFileSize / 1024 / 1024));
     }
 
@@ -50,7 +50,7 @@ public class FileValidationResult
             true,
             StatusCodes.Status415UnsupportedMediaType,
             _localizer?.GetLocalizedString(FileValidationResource.UnsupportedFileType) ?? FileValidationResource.UnsupportedFileType,
-            _localizer?.GetLocalizedString(FileValidationResource.UnsupportedFileExtension, extension) ?? 
+            _localizer?.GetLocalizedString(FileValidationResource.UnsupportedFileExtension, extension) ??
             string.Format(FileValidationResource.UnsupportedFileExtension, extension));
     }
 
@@ -77,4 +77,4 @@ public class FileValidationResult
             StatusCode = StatusCode
         };
     }
-} 
+}

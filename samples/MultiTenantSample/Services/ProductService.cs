@@ -16,7 +16,7 @@ public class ProductService
 {
     private readonly ITenantRepository<Product, long, long> _productRepository;
     private readonly ITenantRepository<Category, long, long> _categoryRepository;
-    
+
     /// <summary>
     /// 构造函数
     /// </summary>
@@ -29,7 +29,7 @@ public class ProductService
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有产品
     /// </summary>
@@ -39,7 +39,7 @@ public class ProductService
         var products = await _productRepository.GetListForCurrentTenantAsync(
             null,
             query => query.Include(p => p.Category));
-            
+
         return products.Select(p => new ProductDto
         {
             Id = p.Id,
@@ -51,7 +51,7 @@ public class ProductService
             CategoryName = p.Category?.Name
         }).ToList();
     }
-    
+
     /// <summary>
     /// 获取当前租户的指定产品
     /// </summary>
@@ -62,10 +62,10 @@ public class ProductService
         var product = await _productRepository.GetForCurrentTenantAsync(
             p => p.Id == id,
             query => query.Include(p => p.Category));
-            
+
         if (product == null)
             return null;
-            
+
         return new ProductDto
         {
             Id = product.Id,
@@ -77,7 +77,7 @@ public class ProductService
             CategoryName = product.Category?.Name
         };
     }
-    
+
     /// <summary>
     /// 创建产品
     /// </summary>
@@ -93,11 +93,11 @@ public class ProductService
             StockQuantity = productDto.StockQuantity,
             CategoryId = productDto.CategoryId
         };
-        
+
         await _productRepository.InsertForCurrentTenantAsync(product);
         return product.Id;
     }
-    
+
     /// <summary>
     /// 更新产品
     /// </summary>
@@ -109,17 +109,17 @@ public class ProductService
         var product = await _productRepository.GetForCurrentTenantAsync(p => p.Id == id);
         if (product == null)
             return false;
-            
+
         product.Name = productDto.Name;
         product.Description = productDto.Description;
         product.Price = productDto.Price;
         product.StockQuantity = productDto.StockQuantity;
         product.CategoryId = productDto.CategoryId;
-        
+
         await _productRepository.UpdateForCurrentTenantAsync(product);
         return true;
     }
-    
+
     /// <summary>
     /// 删除产品
     /// </summary>
@@ -130,11 +130,11 @@ public class ProductService
         var product = await _productRepository.GetForCurrentTenantAsync(p => p.Id == id);
         if (product == null)
             return false;
-            
+
         await _productRepository.RemoveAsync(product);
         return true;
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有类别
     /// </summary>
@@ -144,7 +144,7 @@ public class ProductService
         var categories = await _categoryRepository.GetListForCurrentTenantAsync(
             null,
             query => query.Include(c => c.Products));
-            
+
         return categories.Select(c => new CategoryDto
         {
             Id = c.Id,
@@ -153,7 +153,7 @@ public class ProductService
             ProductCount = c.Products.Count
         }).ToList();
     }
-    
+
     /// <summary>
     /// 切换到指定租户并获取产品列表（仅用于演示）
     /// </summary>
@@ -167,7 +167,7 @@ public class ProductService
             var productsWithCategory = products.AsQueryable()
                 .Include(p => p.Category)
                 .ToList();
-                
+
             return productsWithCategory.Select(p => new ProductDto
             {
                 Id = p.Id,
@@ -180,7 +180,7 @@ public class ProductService
             }).ToList();
         }
     }
-    
+
     /// <summary>
     /// 获取所有租户的产品列表（仅用于演示）
     /// </summary>
@@ -193,7 +193,7 @@ public class ProductService
             var productsWithCategory = products.AsQueryable()
                 .Include(p => p.Category)
                 .ToList();
-                
+
             return productsWithCategory.Select(p => new ProductDto
             {
                 Id = p.Id,

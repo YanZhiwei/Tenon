@@ -14,9 +14,9 @@ policy_sources:
 
 # Each named standard states who decides it and how the decision is evidenced.
 standards:
-  - id: dotnet-build-and-test
+  - id: dotnet-quality-gates
     owner: quality
-    mechanism: "dotnet build / dotnet test commands in the dotnet profile below"
+    mechanism: "dotnet build/test/format/style/analyzers commands in the dotnet profile below"
   - id: architecture-layering
     owner: review
     mechanism: "speckit.review.standards against docs/architecture.md and docs/architecture/repository-map.md"
@@ -52,10 +52,15 @@ profiles:
       - src/.editorconfig
     commands:
       build: "dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json"
+      format: "dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore"
+      style: "dotnet format style src/Tenon.sln --verify-no-changes --no-restore"
+      analyzers: "dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error"
       test: "dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json"
     rules:
       nullable: "nullable reference types enabled in src/common.props"
-      warnings: "build warnings are reported, not treated as errors (format/lint/analyzer gates not configured)"
+      style: "formatting and code style rules configured in src/.editorconfig"
+      analyzers: "selected CA rules enforced as errors in src/.editorconfig; compiler nullable/XML warnings remain warnings"
+      restore: "format/style/analyzers commands use --no-restore and expect restored build assets (build runs first)"
 
 unprofiled_changed_paths: block
 # Non-source or installation-owned paths outside SD's governed product quality scope.

@@ -15,14 +15,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 9.0.x
     - name: Restore dependencies
       working-directory: ./src
       run: dotnet restore
     - name: Build
-      run: dotnet build --no-restore
       working-directory: ./src
+      run: dotnet build --no-restore --nologo
+    - name: Test
+      working-directory: ./src
+      run: dotnet test --no-build --nologo -v minimal
+    - name: Verify formatting
+      run: dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore
+    - name: Verify code style
+      run: dotnet format style src/Tenon.sln --verify-no-changes --no-restore
+    - name: Verify analyzers
+      run: dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error

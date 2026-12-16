@@ -66,5 +66,8 @@
   外部服务集成测试是已知缺口，新增代码应优先在 `test/` 补充可独立运行的测试。
 - 新增能力按 `docs/architecture.md` 第 8 节：在 `openspec/` 提交提案、新增抽象与实现、
   补 `samples/` 与测试、更新 README 能力表与架构文档；破坏性变更在提交/发布说明标注。
-- 格式、分析器、构建、测试命令从 `docs/development/quality-gates.md` 与项目配置读取；
-  当前格式/lint/analyzer 门禁未配置，属于已知缺口，不能写成通过。
+- 格式、代码样式、选定 analyzer、构建和测试命令从 `docs/development/quality-gates.md`
+  与项目配置读取：`src/.editorconfig` 定义 4 空格缩进/布局、禁止多余 `this.` 等 Style
+  规则以及选定的 CA analyzer 错误规则；`src/common.props` 启用 `EnableNETAnalyzers`
+  与 `EnforceCodeStyleInBuild`。本地与 CI 通过 `dotnet format whitespace|style|analyzers`
+  和 `dotnet build`/`dotnet test` 执行；编译器可空性和 XML 注释警告目前仍只是警告。

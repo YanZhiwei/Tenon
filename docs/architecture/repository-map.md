@@ -22,7 +22,7 @@
 | `test/` | 3 个 xUnit 测试项目：`Tenon.Caching.InMemoryTests`、`Tenon.Caching.Interceptor.CastleTests`、`Tenon.Infra.ConsulTests`（共 39 个测试） | 当前受跟踪测试不依赖真实外部服务；Redis/MySQL/Consul 集成测试未完整纳入当前仓库 | `dotnet test src/Tenon.sln` |
 | `docs/` | 架构、仓库地图、质量门、语言约定与 ADR 规则 | 不是生成投影，不重复 README 使用手册 | `docs/README.md` |
 | `openspec/` | 现行行为规格（5 个规格目录）与 3 个历史变更归档 | 不是 Feature 本地运行态；被忽略的 `specs/` 不进入共享引用 | `openspec/specs/`、`openspec/changes/archive/` |
-| `.github/workflows/` | `dotnet.yml`：`dev` push/PR 在 ubuntu-latest 执行 restore+build；`nuget_publish.yml`：手动在 windows-latest pack 并发布 | 不运行测试或静态检查（已知缺口） | GitHub Actions |
+| `.github/workflows/` | `dotnet.yml`：`dev` push/PR 在 ubuntu-latest 执行 restore、build、test 与 whitespace/style/analyzers 校验；`nuget_publish.yml`：手动在 windows-latest pack 并发布 | 不启动外部服务集成测试；NuGet 发布需 secret 与人工触发 | GitHub Actions |
 
 局部模块职责以其拥有文档和项目 manifest 为准，不在本表复制完整模块手册。
 
@@ -71,10 +71,11 @@
   `Tenon.CentralizedConfiguration.Apollo`，但当前 `src/` 没有对应项目或文件；需要后续
   决定补齐实现或修正文档。
 - **测试覆盖缺口**：受跟踪测试只有 `test/` 下 3 个 xUnit 项目（39 个测试）；README
-  提及的 Redis / MySQL 等外部服务集成测试未完整纳入当前测试工程；CI 未执行
-  `dotnet test`。
-- **机械检查缺口**：格式/lint/analyzer 门禁未配置，`src/.editorconfig` 仅包含一条
-  `IDE0058` 偏好。
+  提及的 Redis / MySQL 等外部服务集成测试未完整纳入当前测试工程（CI 已执行现有
+  39 个单元测试）。
+- **质量门现状**：已配置 `dotnet format` whitespace/style/analyzers 与 CI 校验；
+  `src/.editorconfig` 强制选定 CA 规则为错误，但可空性/XML 注释警告（约 294 个）仍
+  只是警告，尚未全量启用全部 analyzer 规则。
 - **工具链现状**：CodeGraph 索引仅位于本机未跟踪的 `src/.codegraph/`，仓库根没有
   `.codegraph/`；`openspec/config.yaml` 仍为带示例注释的模板，尚未填写项目上下文。
 - **规划范围**：当前没有进行中的 Feature；未来新增能力按 `docs/architecture.md`

@@ -27,4 +27,4 @@ public interface ILoginAttemptTracker
     /// <param name="options">认证选项</param>
     /// <returns>是否被锁定</returns>
     bool IsLockedOut(string username, AuthenticationOptions options);
-} 
+}

@@ -121,7 +121,7 @@ public partial class StackExchangeProvider
 
     public async Task<string?> HGetAsync(string cacheKey, string field)
     {
-       return await _redisDatabase.HashGetAsync(cacheKey, field);
+        return await _redisDatabase.HashGetAsync(cacheKey, field);
     }
 
     public async Task<IDictionary<string, string>> HGetAllAsync(string cacheKey)
@@ -131,7 +131,7 @@ public partial class StackExchangeProvider
         foreach (var item in vals)
         {
             var key = item.Name;
-            if (!dict.ContainsKey(key)) 
+            if (!dict.ContainsKey(key))
                 dict.Add(key, item.Value);
         }
         return dict;

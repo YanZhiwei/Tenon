@@ -16,7 +16,7 @@ public static class ExpressionMethodsExtension
         if (expression.NodeType != ExpressionType.Lambda)
             throw new ArgumentException(nameof(expression));
 
-        var lambda = (LambdaExpression) expression;
+        var lambda = (LambdaExpression)expression;
 
         var memberExpression = ExtractMemberExpression(lambda.Body);
         if (memberExpression == null)
@@ -30,10 +30,10 @@ public static class ExpressionMethodsExtension
         switch (expression.NodeType)
         {
             case ExpressionType.MemberAccess:
-                return (MemberExpression) expression;
+                return (MemberExpression)expression;
 
             case ExpressionType.Convert:
-                var operand = ((UnaryExpression) expression).Operand;
+                var operand = ((UnaryExpression)expression).Operand;
                 return ExtractMemberExpression(operand);
 
             default:

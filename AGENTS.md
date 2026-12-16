@@ -114,7 +114,8 @@ Consul、RabbitMQ、CAP、Polly、Hangfire、Serilog、FluentValidation、OpenAP
 ### 4.1 C# 与测试
 
 语义约定见 `docs/development/csharp-conventions.md`；机械配置以 `src/common.props`
-（`Nullable`、`ImplicitUsings`）、`src/.editorconfig`、各 `*.csproj` 和
+（`Nullable`、`ImplicitUsings`、`EnableNETAnalyzers`、`EnforceCodeStyleInBuild`）、
+`src/.editorconfig`（格式、样式与选定 analyzer 规则）、各 `*.csproj` 和
 `docs/development/quality-gates.md` 为准。公共接口、跨层协议和非平凡内部逻辑使用准确
 类型；外部 JSON、配置、请求和第三方返回值在边界解析、校验并收窄，不把基础设施类型
 泄漏到公共契约，不通过 `!` 或警告抑制掩盖问题。
@@ -153,14 +154,18 @@ Consul、RabbitMQ、CAP、Polly、Hangfire、Serilog、FluentValidation、OpenAP
 
 ```bash
 dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json
+dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore
+dotnet format style src/Tenon.sln --verify-no-changes --no-restore
+dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error
 dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json
 python .specify/extensions/docs-sync/scripts/readme_structure.py README.md README.en.md --docs-root docs
 git diff --check
 ```
 
-`RestoreSources` 用于屏蔽与本项目无关的本机 NuGet 源配置；CI 在 `ubuntu-latest` 上用
-.NET 9 在 `src/` 执行 `dotnet restore` 与 `dotnet build --no-restore`（尚未执行测试）。
-格式/lint/analyzer 未配置，属于已知缺口；不能把缺失门禁写成通过。
+`RestoreSources` 用于屏蔽与本项目无关的本机 NuGet 源配置；`dotnet format` 使用
+`--no-restore`，需先还原/构建（`build` 已自动还原）。CI 在 `ubuntu-latest` 上用
+.NET 9 执行 restore、build、test 与三项 `dotnet format` 校验。编译器可空性/XML 注释
+警告与外部服务集成测试仍是已知缺口；不能把缺失门禁写成通过。
 
 | 改动 | 应选择的证据 |
 | --- | --- |

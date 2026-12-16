@@ -14,7 +14,7 @@ public static class ReflectionExtension
         return returnType.IsTaskWithResult();
     }
 
- 
+
 
     public static bool IsNotAbstractClass(this Type type, bool publicOnly)
     {

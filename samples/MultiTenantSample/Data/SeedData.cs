@@ -28,18 +28,18 @@ public static class SeedData
             {
                 return; // 数据库已初始化
             }
-            
+
             // 初始化租户1的数据
             await InitializeTenantDataAsync(dbContext, 1);
-            
+
             // 初始化租户2的数据
             await InitializeTenantDataAsync(dbContext, 2);
-            
+
             // 保存所有更改
             await dbContext.SaveChangesAsync();
         }
     }
-    
+
     /// <summary>
     /// 初始化指定租户的数据
     /// </summary>
@@ -72,10 +72,10 @@ public static class SeedData
                     TenantId = tenantId
                 }
             };
-            
+
             await dbContext.Categories.AddRangeAsync(categories);
             await dbContext.SaveChangesAsync();
-            
+
             // 添加产品
             var products = new List<Product>
             {
@@ -139,10 +139,10 @@ public static class SeedData
                     TenantId = tenantId
                 }
             };
-            
+
             await dbContext.Products.AddRangeAsync(products);
             await dbContext.SaveChangesAsync();
-            
+
             // 添加订单
             var order = new Order
             {
@@ -154,10 +154,10 @@ public static class SeedData
                 CreatedBy = 1, // 假设用户ID为1
                 CreatedAt = DateTimeOffset.Now
             };
-            
+
             await dbContext.Orders.AddAsync(order);
             await dbContext.SaveChangesAsync();
-            
+
             // 添加订单项
             var orderItems = new List<OrderItem>
             {
@@ -178,10 +178,10 @@ public static class SeedData
                     TenantId = tenantId
                 }
             };
-            
+
             await dbContext.OrderItems.AddRangeAsync(orderItems);
             await dbContext.SaveChangesAsync();
-            
+
             // 更新订单总金额
             order.TotalAmount = orderItems.Sum(oi => oi.Quantity * oi.UnitPrice);
             await dbContext.SaveChangesAsync();

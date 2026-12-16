@@ -14,7 +14,8 @@ public class UnitOfWork : IUnitOfWork
     }
 
     protected IDbContextTransaction?
-        DbTransaction { get; set; }
+        DbTransaction
+    { get; set; }
 
     public IDbContextTransaction BeginTransaction(IsolationLevel isolationLevel = IsolationLevel.ReadCommitted)
     {

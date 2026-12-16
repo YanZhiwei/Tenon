@@ -2,7 +2,7 @@
 
 namespace MediatREventBusSample;
 
-public sealed class OrderService: IOrderService
+public sealed class OrderService : IOrderService
 {
     private readonly IEventBus _eventBus;
 

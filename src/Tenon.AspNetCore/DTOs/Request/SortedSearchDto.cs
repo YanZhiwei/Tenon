@@ -37,4 +37,4 @@ public abstract class SortedSearchDto : SearchPagedDto
     /// </remarks>
     [Description("多字段排序，格式：字段名:asc|desc,字段名:asc|desc")]
     public string? OrderByMultiple { get; set; }
-} 
+}

@@ -64,4 +64,4 @@ public class AuthenticationOptions
     ///     JWT 配置（当 AuthType 为 JWT 时使用）
     /// </summary>
     public JwtOptions? JwtOptions { get; set; }
-} 
+}

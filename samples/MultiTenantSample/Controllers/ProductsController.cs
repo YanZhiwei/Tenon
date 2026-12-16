@@ -14,7 +14,7 @@ namespace MultiTenantSample.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly ProductService _productService;
-    
+
     /// <summary>
     /// 构造函数
     /// </summary>
@@ -23,7 +23,7 @@ public class ProductsController : ControllerBase
     {
         _productService = productService;
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有产品
     /// </summary>
@@ -34,7 +34,7 @@ public class ProductsController : ControllerBase
         var products = await _productService.GetProductsForCurrentTenantAsync();
         return Ok(products);
     }
-    
+
     /// <summary>
     /// 获取当前租户的指定产品
     /// </summary>
@@ -46,10 +46,10 @@ public class ProductsController : ControllerBase
         var product = await _productService.GetProductByIdAsync(id);
         if (product == null)
             return NotFound();
-            
+
         return Ok(product);
     }
-    
+
     /// <summary>
     /// 创建产品
     /// </summary>
@@ -62,7 +62,7 @@ public class ProductsController : ControllerBase
         var createdProduct = await _productService.GetProductByIdAsync(id);
         return CreatedAtAction(nameof(GetProduct), new { id }, createdProduct);
     }
-    
+
     /// <summary>
     /// 更新产品
     /// </summary>
@@ -75,10 +75,10 @@ public class ProductsController : ControllerBase
         var result = await _productService.UpdateProductAsync(id, productDto);
         if (!result)
             return NotFound();
-            
+
         return NoContent();
     }
-    
+
     /// <summary>
     /// 删除产品
     /// </summary>
@@ -90,10 +90,10 @@ public class ProductsController : ControllerBase
         var result = await _productService.DeleteProductAsync(id);
         if (!result)
             return NotFound();
-            
+
         return NoContent();
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有类别
     /// </summary>
@@ -104,7 +104,7 @@ public class ProductsController : ControllerBase
         var categories = await _productService.GetCategoriesForCurrentTenantAsync();
         return Ok(categories);
     }
-    
+
     /// <summary>
     /// 获取指定租户的产品列表（仅用于演示）
     /// </summary>
@@ -116,7 +116,7 @@ public class ProductsController : ControllerBase
         var products = await _productService.GetProductsForSpecificTenantAsync(tenantId);
         return Ok(products);
     }
-    
+
     /// <summary>
     /// 获取所有租户的产品列表（仅用于演示）
     /// </summary>
