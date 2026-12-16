@@ -12,7 +12,7 @@
 | 范围 | 命令 | 前提 | 说明 |
 | --- | --- | --- | --- |
 | 构建、编译类型与 analyzer 错误 | `dotnet build src/Tenon.sln -p:RestoreSources=https://api.nuget.org/v3/index.json` | .NET SDK 支持 `net9.0`（CI 使用 9.0.x；本机已验证 11.0.101 SDK） | 构建解决方案 56 个源码项目、12 个示例项目、3 个测试项目（共 71 个）；当前 0 错误、294 个警告（主要是可空性与 XML 注释）。`RestoreSources` 屏蔽与本项目无关的本地 NuGet 源配置 |
-| 格式（空白与布局） | `dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore` | 已还原/构建；`src/.editorconfig` | 校验缩进（4 空格）、尾随空白、换行与 C# 布局；当前基线通过（已清理 90 个文件的空白格式） |
+| 格式（空白与布局） | `dotnet format whitespace src/Tenon.sln --verify-no-changes --no-restore` | 已还原/构建；`src/.editorconfig` | 校验缩进、尾随空白、换行与 C# 布局；当前基线通过 |
 | 代码样式 | `dotnet format style src/Tenon.sln --verify-no-changes --no-restore` | 同上 | 当前校验字段/属性/方法/事件访问不加 `this.` 等样式规则（`warning`）；`src/common.props` 启用 `EnforceCodeStyleInBuild` |
 | 选定 Analyzer 规则 | `dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error` | 同上 | `src/.editorconfig` 将选定 .NET analyzer 规则设为 `error`：`CA1825`、`CA1849`、`CA1854`、`CA2016`、`CA2211`、`CA5350`、`CA5359`、`CA5364`；`dotnet build` 同样会因这些规则失败 |
 | 单元测试 | `dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json` | 同上；无需外部 Redis/MySQL/Consul 服务 | 3 个 xUnit 测试项目共 39 个测试，2026-12-16 本机实测全部通过：`Tenon.Caching.InMemoryTests` 6、`Tenon.Caching.Interceptor.CastleTests` 28、`Tenon.Infra.ConsulTests` 5 |
@@ -74,6 +74,10 @@
   `dotnet build --no-restore --nologo`、`dotnet test --no-build --nologo -v minimal`，
   随后从仓库根执行 `dotnet format` 的 whitespace、style 与 analyzers
   （`--severity error`）校验；使用 `actions/checkout@v4`、`actions/setup-dotnet@v4`。
+- **工具配置归属**：`src/.editorconfig` 定义空格/布局、样式与选定 analyzer 规则；
+  `src/common.props` 启用 `Nullable`、`ImplicitUsings`、`EnableNETAnalyzers` 与
+  `EnforceCodeStyleInBuild`；`src/version.props`/`src/nuget.props` 管理版本与打包元数据；
+  `src/Tenon.sln` 决定纳入构建/测试的项目范围。
 - **NuGet 发布**：`.github/workflows/nuget_publish.yml` 为手动 `workflow_dispatch`，
   在 `windows-latest` 以 Release 构建、打包并排除 Sample/Tests 后推送到 nuget.org，
   需要 `NUGET_API_KEY` secret；未在初始化中执行。

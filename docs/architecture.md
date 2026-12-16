@@ -172,7 +172,10 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 - **目标框架**：`net9.0`；启用 `Nullable`、`ImplicitUsings`。
 - **包元数据**：`src/common.props`、`src/nuget.props`、`src/version.props` 统一管理；Release 下生成 `snupkg` 并启用 SourceLink。
 - **CI**：向 `dev` 推送或提交 PR 时执行 restore + build + test + 格式/样式/analyzer 校验（`.github/workflows/dotnet.yml`）；NuGet 发布为手动触发。质量入口与已知限制见 [质量门](development/quality-gates.md)。
-- **测试**：单元测试优先使用内存实现；Redis / MySQL / Consul 等通过集成测试覆盖。
+- **测试**：当前受跟踪测试为 `test/` 下 3 个 xUnit 项目（39 个测试），优先使用内存实现与真实 DI 组合；Redis / MySQL 等外部服务集成测试尚未纳入，详见
+  [仓库地图](architecture/repository-map.md#6-当前缺口)。
+- **质量门**：CI 执行 restore、build、test 与格式/样式/analyzer 校验；具体命令、工具配置与限制见
+  [质量门](development/quality-gates.md)。
 - **变更流程**：较大改动先在 `openspec/` 下写提案与规格，再实现；规格同时作为行为说明。
 
 ## 7. 非目标与已知取舍

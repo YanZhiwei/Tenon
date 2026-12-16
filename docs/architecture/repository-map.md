@@ -1,82 +1,127 @@
 # Tenon 仓库地图
 
-本文件记录 Tenon 当前真实结构和阅读路径；产品定位、最短启动方式在 `README.md` /
-`README.en.md`，架构设计与取舍在 `docs/architecture.md`，跨功能原则在
-`.specify/memory/constitution.md`，决策背景在 `docs/decisions/`，文档规则在
-`docs/README.md`。
+本文件拥有 Tenon 当前项目/文件地图、公共契约与外部边界、运行时边界和已知缺口。
+产品定位与设计取舍见 `docs/architecture.md`，跨功能原则见
+`.specify/memory/constitution.md`，文档规则见 `docs/README.md`，质量入口见
+`docs/development/quality-gates.md`。
 
-## 1. 当前结构与职责
+## 1. 解决方案与项目分组
 
-`src/Tenon.sln` 当前包含 **71 个项目**：56 个源码项目、12 个示例项目、3 个测试项目。
-56 个源码项目按角色分组：`Abstractions` 9、`Extensions` 12、`Infrastructures` 11、
-`Helpers` 1、`Models` 1、能力实现与 `Tenon.AspNetCore*` 22。
+`src/Tenon.sln` 共 **71 个项目**：56 个源码项目、12 个示例项目、3 个测试项目。
 
-| 路径 | 数量/职责 | 边界或不负责 | 主要入口 |
-| --- | --- | --- | --- |
-| `src/Abstractions/` | 9 个契约包：通用基础 `Tenon.Abstractions` 及缓存、分布式锁、布隆过滤器、事件总线、分布式 ID、序列化、映射、消息追踪 `*.Abstractions` | 除基础包 `Tenon.Abstractions` 引用内部辅助包 `Tenon.Extensions` 外，只依赖 `Microsoft.Extensions.*`；不引用具体实现或第三方客户端 | `ICacheProvider`、`IDistributedLocker`、`IBloomFilter`、`IDGenerator`、`IEventBusPublisher`、`IRepository` 等公开契约 |
-| `src/Infrastructures/` | 11 个项目：Redis、StackExchangeProvider、Consul（含 gRPC/Refit 客户端）、RabbitMq、Polly、Serilog、Swagger、Windows Win32/Form | 封装外部客户端并向上暴露稳定抽象（如 `IRedisProvider`）；不承载业务规则 | `AddXxx()` 注册扩展与 provider 实现 |
-| `src/Tenon.*`（22 个根目录项目） | 缓存（Redis/RedisStackExchange/InMemory）、缓存拦截 Castle、分布式锁、布隆过滤器、事件总线 CAP、Snowflake、仓储 `Tenon.Repository` 与 EF Core MySQL/SQLite/多租户、序列化 Json、映射 AutoMapper/Mapster、消息追踪、`Tenon.AspNetCore` 与 `Tenon.AspNetCore.Abstractions` | 能力实现引用契约与基础设施；`Tenon.Repository` 零第三方依赖；`Tenon.AspNetCore.Abstractions` 只放 Web 契约 | 公开 `AddXxx()`、`UseXxx()`、Options 与配置节绑定；`EfRepository`、`TenonDbContext` 与拦截器 |
-| `src/Extensions/` | 12 个宿主扩展：AspNetCore Identity/Google/OpenApi、EF Core、FluentValidation（两包）、Hangfire、MediatR EventBus、Serilog、StackExchange.Redis、Windows、通用 `Tenon.Extensions` | 只做 DI、中间件、过滤器、Options 等宿主适配 | 各扩展包 `AddXxx()`/`UseXxx()` |
-| `src/Helpers/`、`src/Models/` | `Tenon.Helper`、`Tenon.Models` 各 1 个项目 | 通用工具与共享模型，不承载领域逻辑 | 包内公开辅助类型 |
-| `samples/` | 12 个示例项目：Consul、ConsulRefit、FileUpload、FluentValidation、Hangfire、MediatREventBus、MultiTenant、OpenApi、RabbitMqDirectExchange、Snowflake、Windows(HookSample/Win32Sample) | 属于边缘项目，不发布到 NuGet；部分依赖外部服务或 Windows；`WebApiJwtBearerSample`、`WebApiSample` 仅剩本机构建缓存目录，未纳入解决方案 | 各示例 `Program.cs`、`appsettings.json` |
-| `test/` | 3 个 xUnit 测试项目：`Tenon.Caching.InMemoryTests`、`Tenon.Caching.Interceptor.CastleTests`、`Tenon.Infra.ConsulTests`（共 39 个测试） | 当前受跟踪测试不依赖真实外部服务；Redis/MySQL/Consul 集成测试未完整纳入当前仓库 | `dotnet test src/Tenon.sln` |
-| `docs/` | 架构、仓库地图、质量门、语言约定与 ADR 规则 | 不是生成投影，不重复 README 使用手册 | `docs/README.md` |
-| `openspec/` | 现行行为规格（5 个规格目录）与 3 个历史变更归档 | 不是 Feature 本地运行态；被忽略的 `specs/` 不进入共享引用 | `openspec/specs/`、`openspec/changes/archive/` |
-| `.github/workflows/` | `dotnet.yml`：`dev` push/PR 在 ubuntu-latest 执行 restore、build、test 与 whitespace/style/analyzers 校验；`nuget_publish.yml`：手动在 windows-latest pack 并发布 | 不启动外部服务集成测试；NuGet 发布需 secret 与人工触发 | GitHub Actions |
+### 1.1 源码项目（56）
 
-局部模块职责以其拥有文档和项目 manifest 为准，不在本表复制完整模块手册。
+| 分组 | 数量 | 项目 |
+| --- | --- | --- |
+| `src/Abstractions/` | 9 | `Tenon.Abstractions`、`Tenon.BloomFilter.Abstractions`、`Tenon.Caching.Abstractions`、`Tenon.DistributedId.Abstractions`、`Tenon.DistributedLocker.Abstractions`、`Tenon.EventBus.Abstractions`、`Tenon.Mapper.Abstractions`、`Tenon.MessageTracker.Abstractions`、`Tenon.Serialization.Abstractions` |
+| `src/Infrastructures/` | 11 | `Tenon.Infra.Redis`、`Tenon.Infra.Redis.StackExchangeProvider`、`Tenon.Infra.Consul`、`Tenon.Infra.Consul.GrpcClient`、`Tenon.Infra.Consul.RefitClient`、`Tenon.Infra.Polly`、`Tenon.Infra.RabbitMq`、`Tenon.Infra.Serilog`、`Tenon.Infra.Swagger`、`Tenon.Infra.Windows.Win32`、`Tenon.Infra.Windows.Form` |
+| `src/Extensions/` | 12 | `Tenon.Extensions`、`Tenon.AspNetCore.Identity.Extensions`、`Tenon.AspNetCore.Authentication.Google.Extensions`、`Tenon.AspNetCore.OpenApi.Extensions`、`Tenon.EntityFrameworkCore.Extensions`、`Tenon.FluentValidation.Extensions`、`Tenon.FluentValidation.AspNetCore.Extensions`、`Tenon.Hangfire.Extensions`、`Tenon.MediatR.Extensions.EventBus`、`Tenon.Serilog.AspNetCore.Extensions`、`Tenon.StackExchange.Redis.Extensions`、`Tenon.Windows.Extensions` |
+| `src/Helpers/`、`src/Models/` | 2 | `Tenon.Helper`、`Tenon.Models` |
+| `src/Tenon.*/` 根目录 | 22 | `Tenon.AspNetCore`、`Tenon.AspNetCore.Abstractions`、`Tenon.Caching.Redis`、`Tenon.Caching.RedisStackExchange`、`Tenon.Caching.InMemory`、`Tenon.Caching.Interceptor.Castle`、`Tenon.DistributedLocker.Redis`、`Tenon.DistributedLocker.RedisStackExchange`、`Tenon.BloomFilter.Redis`、`Tenon.BloomFilter.RedisStackExchange`、`Tenon.EventBus.Cap`、`Tenon.DistributedId.Snowflake`、`Tenon.Repository`、`Tenon.Repository.EfCore`、`Tenon.Repository.EfCore.MySql`、`Tenon.Repository.EfCore.Sqlite`、`Tenon.Repository.MultiTenant`、`Tenon.Repository.EfCore.MultiTenant`、`Tenon.Serialization.Json`、`Tenon.Mapper.AutoMapper`、`Tenon.Mapper.Mapster`、`Tenon.MessageTracker.EfCore` |
 
-## 2. 依赖方向、数据与外部边界
-
-- **依赖方向**：边缘（`samples/`、`test/`）→ 宿主扩展 `Extensions/` → 能力实现
-  `Tenon.*` → 契约层 `Abstractions/`；能力实现与基础设施通过契约交互，基础设施向上
-  暴露稳定抽象。目录按角色收敛但公开命名空间保持稳定（如 `Tenon.Repository.EfCore`），
-  迁移期新旧路径可能并存。
-- **公共契约拥有者**：`Abstractions` 包、`Tenon.Repository`（`IEntity`、
-  `IRepository<TEntity, TKey>`、审计与租户契约）、`Tenon.AspNetCore.Abstractions`、
-  各能力 `Options` 类型；`Tenon.Repository.EfCore` 提供 `EfRepository`、
-  `TenonDbContext` 与拦截器。
-- **持久化、缓存与数据所有权**：EF Core 仓储与 MySQL / SQLite 提供程序负责持久化；
-  Redis 用于缓存、分布式锁、布隆过滤器与 Snowflake WorkerId 协调；内存实现用于开发
-  与单元测试。多租户查询过滤由 `TenantDbContext` 统一应用，`TenantId` 由
-  `TenantInterceptor` 写入。
-- **外部适配边界**：Redis（StackExchange.Redis / ServiceStack.Redis 两套）、MySQL、
-  SQLite、Consul、RabbitMQ、DotNetCore.CAP、Polly、Hangfire、Serilog、FluentValidation、
-  AutoMapper/Mapster、MediatR、OpenAPI(Scalar)、Windows Win32/Forms 均以独立基础设施
-  或扩展包适配；核心契约不绑定具体厂商。
-- **并发与资源生命周期**：租户 Resolver 为 Scoped，`ChangeTenant` /
-  `DisableTenantFilter` 只修改当前作用域状态，并发使用不安全；审计、软删除与乐观锁
-  由 EF Core 拦截器在 `SaveChanges` 阶段处理；Snowflake WorkerId 通过 Redis `SET NX`
-  抢占并续期；缓存拦截使用 Castle 接口代理与 Cache Aside。
-
-## 3. 角色化阅读路径
-
-| 角色或任务 | 先读 | 再看 | 验证与核对 |
-| --- | --- | --- | --- |
-| 新贡献者或 Agent | `README.md`、`AGENTS.md`、Constitution | 本文件、`docs/architecture.md`、`docs/README.md` | 实际质量入口与仓库状态 |
-| 架构或边界变更 | 本文件、`docs/architecture.md`、相关 ADR | 受影响模块及消费者 | 架构审查、兼容性与迁移证据 |
-| 日常实现与缺陷修复 | `docs/development/csharp-conventions.md`、`docs/development/quality-gates.md` | 相关模块和 `test/` | `dotnet build`、`dotnet test` 与专项检查 |
-| 交付与发布 | `docs/development/quality-gates.md`、ADR 索引 | `.github/workflows/`、`openspec/` | 实际运行结果、未覆盖范围与授权 |
-
-## 4. 当前缺口与规划
-
-- **遗留项目文件与解决方案不一致**：`src/` 磁盘上有 58 个 `*.csproj`，其中
+- 目标框架：53 个源码项目为 `net9.0`，3 个 Windows 项目（`Tenon.Infra.Windows.Win32`、
+  `Tenon.Infra.Windows.Form`、`Tenon.Windows.Extensions`）为 `net9.0-windows`。
+- 公共构建配置：`src/common.props`（`Nullable`、`ImplicitUsings`、分析器）、
+  `src/nuget.props`（打包元数据与 SourceLink）、`src/version.props`（当前
+  `0.0.1-alpha`）、`src/.editorconfig`（格式/样式/analyzer 规则）、`src/Tenon.sln`。
+- **未纳入解决方案的遗留文件**（`src/` 磁盘共 58 个 `*.csproj`）：
   `src/Tenon.AspNetCore.Abstractions/Tenon - Backup.AspNetCore.Abstractions.csproj`
-  与 `src/Infrastructures/Tenon.Infra.Castle/Tenon.Infra.Castle.csproj` 未纳入
-  `src/Tenon.sln`；前者是备份文件，需要后续确认是否清理或纳入。
-- **目录迁移进行中**：源码正从早期平铺结构向 `Abstractions/`、`Extensions/`、
-  `Infrastructures/` 分组迁移；部分较新包尚未发布到 NuGet；目录迁移不跟随修改公开
-  命名空间。
-- **文档与实现漂移**：`README.md` / `README.en.md` 能力表列出
-  `Tenon.CentralizedConfiguration.Apollo`，但当前 `src/` 没有对应项目或文件；需要后续
-  决定补齐实现或修正文档。
-- **测试覆盖缺口**：受跟踪测试只有 `test/` 下 3 个 xUnit 项目（39 个测试）；README
-  提及的 Redis / MySQL 等外部服务集成测试未完整纳入当前测试工程（CI 已执行现有
-  39 个单元测试）。
-- **质量门现状**：已配置 `dotnet format` whitespace/style/analyzers 与 CI 校验；
-  `src/.editorconfig` 强制选定 CA 规则为错误，但可空性/XML 注释警告（约 294 个）仍
-  只是警告，尚未全量启用全部 analyzer 规则。
-- **工具链现状**：CodeGraph 索引仅位于本机未跟踪的 `src/.codegraph/`，仓库根没有
-  `.codegraph/`；`openspec/config.yaml` 仍为带示例注释的模板，尚未填写项目上下文。
-- **规划范围**：当前没有进行中的 Feature；未来新增能力按 `docs/architecture.md`
-  第 8 节检查清单，在 `openspec/` 提交提案并同步 README、架构文档和测试。
+  （备份文件）和 `src/Infrastructures/Tenon.Infra.Castle/Tenon.Infra.Castle.csproj`。
+
+### 1.2 示例与测试
+
+- `samples/`（12 个项目，不发布到 NuGet）：`ConsulSample`、`ConsulRefitSample`、
+  `FileUploadSample`、`FluentValidationSample`、`HangfireSample`、
+  `MediatREventBusSample`、`MultiTenantSample`、`OpenApiSample`、
+  `RabbitMq/RabbitMqDirectExchangeSample`、`SnowflakeSample`、
+  `Windows/HookSample`、`Windows/Win32Sample`。部分依赖 Redis、MySQL、Consul、
+  RabbitMQ 或 Windows。`samples/WebApiJwtBearerSample` 与 `samples/WebApiSample`
+  只剩本机构建缓存目录，无项目文件且未纳入解决方案。
+- `test/`（3 个 xUnit 项目，共 39 个测试）：`Tenon.Caching.InMemoryTests`（6）、
+  `Tenon.Caching.Interceptor.CastleTests`（28）、`Tenon.Infra.ConsulTests`（5）。
+  三者不依赖真实外部服务；Redis / MySQL 等外部服务集成测试尚未纳入当前受跟踪测试
+  工程。
+
+### 1.3 文档与规格
+
+`docs/` 的文档所有权见 `docs/README.md`；`openspec/specs/` 当前包含
+`auditable-interface-organization`、`dynamic-tenant-filter`、`partial-update-detached`、
+`repository-contracts`、`repository-efcore-module-layout` 五个行为规格，
+`openspec/changes/archive/` 保存 3 个历史变更归档；`openspec/config.yaml` 仍是带示例
+注释的模板。
+
+## 2. 依赖方向与公共契约
+
+设计理由见 `docs/architecture.md` 第 3、4 节；当前边界事实如下：
+
+- 依赖方向：边缘（`samples/`、`test/`）→ 宿主扩展 `Extensions/` → 能力实现
+  `Tenon.*` → 契约层 `Abstractions/`；基础设施 `Infrastructures/` 只依赖契约并封装
+  第三方客户端。
+- 契约层依赖：9 个 `Abstractions` 项目只依赖 `Microsoft.Extensions.*`；唯一例外是
+  `Tenon.Abstractions` 引用内部辅助包 `Tenon.Extensions`（`src/Extensions/Tenon.Extensions`）。
+- `Tenon.Repository` 项目文件无任何 `PackageReference`/`ProjectReference`，保持零
+  第三方依赖；EF Core 类型隔离在 `Tenon.Repository.EfCore` 及 MySQL/SQLite/多租户包。
+- 公共契约拥有者：`Abstractions` 包的接口与 Options、`Tenon.Repository`（`IEntity`、
+  `IRepository<TEntity, TKey>`、审计/租户契约）、`Tenon.AspNetCore.Abstractions` Web
+  契约、各能力 `Options` 类型；目录迁移不修改公开命名空间（如
+  `Tenon.Repository.EfCore`）。
+
+## 3. 能力、实现与外部边界
+
+| 能力 | 实现/扩展包 | 外部依赖或基础设施 |
+| --- | --- | --- |
+| 分布式缓存 | `Tenon.Caching.Redis`、`Tenon.Caching.RedisStackExchange`、`Tenon.Caching.InMemory`；拦截器 `Tenon.Caching.Interceptor.Castle` | Redis（ServiceStack.Redis / StackExchange.Redis）、Microsoft `IMemoryCache` |
+| 分布式锁 / 布隆过滤器 | `Tenon.DistributedLocker.Redis`、`Tenon.DistributedLocker.RedisStackExchange`、`Tenon.BloomFilter.Redis`、`Tenon.BloomFilter.RedisStackExchange` | Redis；布隆过滤器依赖 RedisBloom |
+| 分布式 ID | `Tenon.DistributedId.Snowflake` | Redis 协调 WorkerId |
+| 事件总线 | `Tenon.EventBus.Cap`、`Tenon.MediatR.Extensions.EventBus` | DotNetCore.CAP、MediatR |
+| 仓储与多租户 | `Tenon.Repository`、`Tenon.Repository.EfCore`、`Tenon.Repository.EfCore.MySql`、`Tenon.Repository.EfCore.Sqlite`、`Tenon.Repository.MultiTenant`、`Tenon.Repository.EfCore.MultiTenant` | EF Core、MySQL、SQLite |
+| 序列化 / 映射 | `Tenon.Serialization.Json`、`Tenon.Mapper.AutoMapper`、`Tenon.Mapper.Mapster` | System.Text.Json、AutoMapper、Mapster |
+| 消息追踪 | `Tenon.MessageTracker.EfCore` | EF Core |
+| 服务发现 / 消息队列 / 弹性 | `Tenon.Infra.Consul*`、`Tenon.Infra.RabbitMq`、`Tenon.Infra.Polly` | Consul、RabbitMQ、Polly |
+| Web、认证、校验、日志、任务、Windows | `Tenon.AspNetCore*`、`Tenon.AspNetCore.Identity/Google.Extensions`、`Tenon.FluentValidation*`、`Tenon.Infra.Serilog`、`Tenon.Serilog.AspNetCore.Extensions`、`Tenon.Hangfire.Extensions`、`Tenon.Infra.Swagger`、`Tenon.Infra.Redis.StackExchangeProvider`/`Tenon.StackExchange.Redis.Extensions`、Windows 项目 | ASP.NET Core、Identity、FluentValidation、Serilog、Hangfire、Scalar/OpenAPI、StackExchange.Redis、Win32/WinForms |
+
+`README.md` / `README.en.md` 能力表当前还列出 `Tenon.CentralizedConfiguration.Apollo`，
+但仓库中不存在对应项目或文件，属于已记录的漂移。
+
+## 4. 运行时边界
+
+- 多租户：`TenantDbContext` 将软删除与租户过滤合并到同一个 `HasQueryFilter`；过滤器
+  闭包捕获 Scoped `IEfTenantResolver` 引用而不是建模时的租户值；`TenantInterceptor`
+  统一写入 `TenantId`，仓储不重复赋值。`EfTenantRepository.ChangeTenant` /
+  `DisableTenantFilter` 返回 `IDisposable`（`DisposeAction`），只修改 Scoped resolver
+  状态，同一作用域并发使用不安全。
+- 仓储：`EfRepository` 拆分在 `Repositories/EfRepository.cs`、`EfRepository.Query.cs`、
+  `EfRepository.Commands.cs`；`IEfRepository` 与 `DbContext` 作为复杂查询逃生口。
+- 审计与并发：`TimestampAuditableFieldsInterceptor`、`FullAuditableFieldsInterceptor`、
+  `DeletionAuditableFieldsInterceptor`、`ConcurrencyCheckInterceptor` 在
+  `SaveChanges`/`SavingChangesAsync` 阶段统一处理。
+- 缓存：Castle 接口代理实现 Cache Aside，`[CachingAbl]` 命中缓存直接返回、未命中
+  执行并回填，`[CachingEvict]` 在写操作前后失效；`CachingEvictFailedQueue` 处理失效
+  失败重试。
+- 外部客户端拥有者：`Tenon.Infra.Redis` / `.StackExchangeProvider` 封装 Redis；
+  `ServiceDiscoveryProvider` 封装 Consul `Health.Service` 并委托 `ILoadBalancer`；
+  `RabbitMqConnection` / `RabbitMqConsumer` 管理连接与 channel 生命周期；
+  Snowflake `WorkerNode` 通过 Redis `SET NX` 抢占 WorkerId。
+
+## 5. 角色化阅读路径
+
+| 场景 | 先读 | 再看 | 验证 |
+| --- | --- | --- | --- |
+| 新贡献者/Agent | `AGENTS.md`、`docs/README.md` | 本文件、`docs/architecture.md` | 质量门与仓库状态 |
+| 架构或边界变更 | `docs/architecture.md`、本文件 | 受影响模块、ADR | 兼容性与迁移证据 |
+| 日常实现/缺陷修复 | `docs/development/csharp-conventions.md` | 相关模块与 `test/` | `docs/development/quality-gates.md` |
+| 交付与发布 | `docs/development/quality-gates.md` | 工作流、`openspec/` | 实际运行结果与授权 |
+
+## 6. 当前缺口
+
+- 遗留项目文件：2 个未纳入 `src/Tenon.sln` 的 csproj（备份文件与 `Tenon.Infra.Castle`）。
+- 文档与实现漂移：README 双语能力表列出 `Tenon.CentralizedConfiguration.Apollo`，仓库
+  无对应项目；两个 WebApi 示例目录仅剩构建缓存。
+- 测试：只有 3 个 xUnit 项目共 39 个测试；缺少 Redis/MySQL/Consul 等外部服务集成测试；
+  CI 不启动外部服务。
+- 质量门：可空性/XML 注释警告（约 294 个）未作为错误；`.editorconfig` 只强制选定
+  CA analyzer 规则，未全量启用推荐规则。
+- 工具与规格：CodeGraph 索引仅在本机未跟踪的 `src/.codegraph/`，仓库根无
+  `.codegraph/`；`openspec/config.yaml` 尚未填写项目上下文。
+- 当前没有进行中的 Feature 或已记录的规划能力；新增能力按 `docs/architecture.md`
+  第 8 节清单执行。
