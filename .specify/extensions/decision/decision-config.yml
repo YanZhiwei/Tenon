@@ -1,0 +1,12 @@
+adr_directories:
+  - docs/decisions
+context_files:
+  - AGENTS.md
+  - .specify/memory/constitution.md
+  - docs/README.md
+  - docs/architecture.md
+  - docs/architecture/repository-map.md
+  - docs/development/quality-gates.md
+accepted_statuses: [accepted]
+proposed_statuses: [proposed]
+final_records_may_reference_ephemeral_specs: false

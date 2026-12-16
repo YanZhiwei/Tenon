@@ -45,4 +45,4 @@ public class UserRegistrationValidator : AbstractValidator<UserRegistrationReque
             .GreaterThanOrEqualTo(18)
             .WithMessage(localizer["Age_Range", 18]);
     }
-} 
+}

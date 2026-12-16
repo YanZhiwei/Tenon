@@ -79,7 +79,7 @@ public static class JwtOptionsExtension
             claimsList.Add(new Claim("exp", new DateTimeOffset(expires).ToUnixTimeSeconds().ToString()));
 
         // 添加iss (Issuer)
-        if (claimsList.All(c => c.Type != "iss")) 
+        if (claimsList.All(c => c.Type != "iss"))
             claimsList.Add(new Claim("iss", issuer));
 
         // 添加aud (Audience)
@@ -92,7 +92,7 @@ public static class JwtOptionsExtension
         {
             // 移除现有的aud claim，并添加正确的claim
             claimsList.Remove(existingAudClaim);
-            claimsList.Add(new Claim("aud", 
+            claimsList.Add(new Claim("aud",
                 accessToken ? jwtOptions.ValidAudience : jwtOptions.RefreshTokenAudience));
         }
 

@@ -15,7 +15,7 @@ namespace MultiTenantSample.Controllers;
 public class OrdersController : ControllerBase
 {
     private readonly OrderService _orderService;
-    
+
     /// <summary>
     /// 构造函数
     /// </summary>
@@ -24,7 +24,7 @@ public class OrdersController : ControllerBase
     {
         _orderService = orderService;
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有订单
     /// </summary>
@@ -35,7 +35,7 @@ public class OrdersController : ControllerBase
         var orders = await _orderService.GetOrdersForCurrentTenantAsync();
         return Ok(orders);
     }
-    
+
     /// <summary>
     /// 获取当前租户的指定订单
     /// </summary>
@@ -47,10 +47,10 @@ public class OrdersController : ControllerBase
         var order = await _orderService.GetOrderByIdAsync(id);
         if (order == null)
             return NotFound();
-            
+
         return Ok(order);
     }
-    
+
     /// <summary>
     /// 创建订单
     /// </summary>
@@ -70,7 +70,7 @@ public class OrdersController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
-    
+
     /// <summary>
     /// 更新订单状态
     /// </summary>
@@ -83,10 +83,10 @@ public class OrdersController : ControllerBase
         var result = await _orderService.UpdateOrderStatusAsync(id, status);
         if (!result)
             return NotFound();
-            
+
         return NoContent();
     }
-    
+
     /// <summary>
     /// 删除订单
     /// </summary>
@@ -98,7 +98,7 @@ public class OrdersController : ControllerBase
         var result = await _orderService.DeleteOrderAsync(id);
         if (!result)
             return NotFound("订单不存在");
-            
+
         return NoContent();
     }
 }

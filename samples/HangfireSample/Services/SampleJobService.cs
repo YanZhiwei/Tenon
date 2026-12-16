@@ -79,4 +79,4 @@ public class SampleJobService
         Thread.Sleep(5000);
         _logger.LogInformation("执行可能失败任务 {JobName} 完成: {Time}", jobName, DateTime.Now);
     }
-} 
+}

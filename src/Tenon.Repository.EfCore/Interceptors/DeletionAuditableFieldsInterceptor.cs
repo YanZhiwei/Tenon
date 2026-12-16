@@ -17,7 +17,7 @@ public class DeletionAuditableFieldsInterceptor : SaveChangesInterceptor
     /// <param name="currentUser">当前用户上下文，用于获取当前用户ID</param>
     public DeletionAuditableFieldsInterceptor(ICurrentUser<long> currentUser)
     {
-        this.userResolver = currentUser;
+        userResolver = currentUser;
     }
 
     /// <summary>

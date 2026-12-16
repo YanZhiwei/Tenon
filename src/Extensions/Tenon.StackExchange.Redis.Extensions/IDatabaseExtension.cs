@@ -112,7 +112,7 @@ public static class IDatabaseExtension
     public static async Task<bool> BfReserveAsync(this IDatabase redisDb, RedisKey key, double errorRate,
         int initialCapacity)
     {
-        var result= await redisDb.ExecuteAsync("BF.RESERVE", key, errorRate, initialCapacity);
+        var result = await redisDb.ExecuteAsync("BF.RESERVE", key, errorRate, initialCapacity);
         return !result.IsNull && !result.ToString().StartsWith("ERR", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -122,7 +122,7 @@ public static class IDatabaseExtension
     public static bool BfReserve(this IDatabase redisDb, RedisKey key, double errorRate,
         int initialCapacity)
     {
-        var result= redisDb.Execute("BF.RESERVE", key, errorRate, initialCapacity);
+        var result = redisDb.Execute("BF.RESERVE", key, errorRate, initialCapacity);
         return !result.IsNull && !result.ToString().StartsWith("ERR", StringComparison.OrdinalIgnoreCase);
     }
 }

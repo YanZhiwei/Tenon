@@ -171,8 +171,11 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 
 - **目标框架**：`net9.0`；启用 `Nullable`、`ImplicitUsings`。
 - **包元数据**：`src/common.props`、`src/nuget.props`、`src/version.props` 统一管理；Release 下生成 `snupkg` 并启用 SourceLink。
-- **CI**：向 `dev` 推送或提交 PR 时执行 restore + build（`.github/workflows/dotnet.yml`）；NuGet 发布为手动触发。
-- **测试**：单元测试优先使用内存实现；Redis / MySQL / Consul 等通过集成测试覆盖。
+- **CI**：向 `dev` 推送或提交 PR 时执行 restore + build + test + 格式/样式/analyzer 校验（`.github/workflows/dotnet.yml`）；NuGet 发布为手动触发。质量入口与已知限制见 [质量门](development/quality-gates.md)。
+- **测试**：当前受跟踪测试为 `test/` 下 3 个 xUnit 项目（39 个测试），优先使用内存实现与真实 DI 组合；Redis / MySQL 等外部服务集成测试尚未纳入，详见
+  [仓库地图](architecture/repository-map.md#6-当前缺口)。
+- **质量门**：CI 执行 restore、build、test 与格式/样式/analyzer 校验；具体命令、工具配置与限制见
+  [质量门](development/quality-gates.md)。
 - **变更流程**：较大改动先在 `openspec/` 下写提案与规格，再实现；规格同时作为行为说明。
 
 ## 7. 非目标与已知取舍
@@ -194,6 +197,11 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 
 ## 9. 延伸阅读
 
-- [README](../README.md) — 能力清单、快速开始与用法示例
+- [README](../README.md) / [README.en.md](../README.en.md) — 能力清单、快速开始与用法示例
+- [文档规则](README.md) — 文档布局、入口、维护与验证规则
+- [仓库地图](architecture/repository-map.md) — 当前模块职责、边界、阅读路径与已知缺口
+- [质量门](development/quality-gates.md) — 本地构建/测试命令、质量规则拥有者与限制
+- [C# 与 .NET 约定](development/csharp-conventions.md) — 类型、注册模式、并发、数据与测试约定
+- [架构决策](decisions/README.md) — ADR 索引、状态与记录规则（当前暂无 ADR）
 - [OpenSpec 规格](../openspec/specs/) — 仓储契约、多租户过滤、局部更新等行为规格
 - [变更归档](../openspec/changes/archive/) — 历次重构的提案、设计与取舍记录

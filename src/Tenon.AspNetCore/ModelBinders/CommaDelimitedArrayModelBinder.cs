@@ -17,7 +17,7 @@ public class CommaDelimitedArrayModelBinder : IModelBinder
         if (string.IsNullOrWhiteSpace(value))
             return Task.CompletedTask;
 
-        Type? elementType = bindingContext.ModelType.GetElementType() 
+        Type? elementType = bindingContext.ModelType.GetElementType()
                             ?? bindingContext.ModelType.GenericTypeArguments.FirstOrDefault();
 
         if (elementType == null)

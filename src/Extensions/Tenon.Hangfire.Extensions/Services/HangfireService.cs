@@ -17,4 +17,4 @@ internal class HangfireService
     {
         _logger = logger;
     }
-} 
+}

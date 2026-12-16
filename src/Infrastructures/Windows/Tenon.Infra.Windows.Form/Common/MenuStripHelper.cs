@@ -35,7 +35,7 @@ namespace Tenon.Infra.Windows.Form.Common
             for (var i = 0; i < menu.DropDownItems.Count; i++)
                 if (!(menu.DropDownItems[i] is ToolStripSeparator))
                 {
-                    var dropItemMenu = (ToolStripMenuItem) menu.DropDownItems[i];
+                    var dropItemMenu = (ToolStripMenuItem)menu.DropDownItems[i];
                     forMenuFactory?.Invoke(dropItemMenu);
 
                     RecursiveDropDownItems(dropItemMenu, forMenuFactory);

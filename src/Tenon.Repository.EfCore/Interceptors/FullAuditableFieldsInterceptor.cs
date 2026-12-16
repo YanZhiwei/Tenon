@@ -17,7 +17,7 @@ public class FullAuditableFieldsInterceptor : SaveChangesInterceptor
     /// <param name="currentUser">当前用户上下文，用于获取当前用户ID</param>
     public FullAuditableFieldsInterceptor(ICurrentUser<long> currentUser)
     {
-        this.userResolver = currentUser;
+        userResolver = currentUser;
     }
 
     /// <summary>
@@ -33,7 +33,7 @@ public class FullAuditableFieldsInterceptor : SaveChangesInterceptor
             // 处理用户审计字段
             HandleUserAuditFields(eventData.Context);
         }
-        
+
         return base.SavingChanges(eventData, result);
     }
 
@@ -51,7 +51,7 @@ public class FullAuditableFieldsInterceptor : SaveChangesInterceptor
             // 处理用户审计字段
             HandleUserAuditFields(eventData.Context);
         }
-        
+
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 

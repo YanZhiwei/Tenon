@@ -11,7 +11,7 @@ public class HttpContextTenantResolver : IEfTenantResolver
     private readonly IHttpContextAccessor _httpContextAccessor;
     private long _tenantId = 1; // 默认租户ID
     private long _userId = 1;   // 默认用户ID
-    
+
     /// <summary>
     /// 构造函数
     /// </summary>
@@ -20,25 +20,25 @@ public class HttpContextTenantResolver : IEfTenantResolver
     {
         _httpContextAccessor = httpContextAccessor;
     }
-    
+
     /// <summary>
     /// 获取或设置当前租户ID
     /// </summary>
-    public long TenantId 
-    { 
+    public long TenantId
+    {
         get => GetTenantIdFromHeader() ?? _tenantId;
         set => _tenantId = value;
     }
-    
+
     /// <summary>
     /// 获取或设置当前用户ID
     /// </summary>
-    public long UserId 
-    { 
+    public long UserId
+    {
         get => GetUserIdFromHeader() ?? _userId;
         set => _userId = value;
     }
-    
+
     /// <summary>
     /// 从请求头中获取租户ID
     /// </summary>
@@ -46,16 +46,16 @@ public class HttpContextTenantResolver : IEfTenantResolver
     {
         if (_httpContextAccessor.HttpContext == null)
             return null;
-            
-        if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue("X-Tenant-Id", out var tenantIdValue) && 
+
+        if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue("X-Tenant-Id", out var tenantIdValue) &&
             long.TryParse(tenantIdValue, out var tenantId))
         {
             return tenantId;
         }
-        
+
         return null;
     }
-    
+
     /// <summary>
     /// 从请求头中获取用户ID
     /// </summary>
@@ -63,13 +63,13 @@ public class HttpContextTenantResolver : IEfTenantResolver
     {
         if (_httpContextAccessor.HttpContext == null)
             return null;
-            
-        if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue("X-User-Id", out var userIdValue) && 
+
+        if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue("X-User-Id", out var userIdValue) &&
             long.TryParse(userIdValue, out var userId))
         {
             return userId;
         }
-        
+
         return null;
     }
 }

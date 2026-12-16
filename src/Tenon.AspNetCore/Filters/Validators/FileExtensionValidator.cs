@@ -13,4 +13,4 @@ public class FileExtensionValidator(HashSet<string> allowedExtensions) : IFileVa
             ? FileValidationResult.Success()
             : FileValidationResult.UnsupportedExtension(extension);
     }
-} 
+}

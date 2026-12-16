@@ -29,7 +29,7 @@ public sealed class FileHelper
         using (var md5 = MD5.Create())
         using (var stream = File.OpenRead(filePath))
         {
-            const int bufferSize = 8192; 
+            const int bufferSize = 8192;
             var buffer = new byte[bufferSize];
             int bytesRead;
 

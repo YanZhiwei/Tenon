@@ -250,7 +250,7 @@ Tenon/
 └── .github/workflows/      # CI build and NuGet publishing
 ```
 
-See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs.
+See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs; [Documentation rules](docs/README.md) for the documentation index, [Repository map](docs/architecture/repository-map.md) for module ownership, [Quality gates](docs/development/quality-gates.md) for verification commands, [C# and .NET conventions](docs/development/csharp-conventions.md) for code rules, and [Architecture decisions](docs/decisions/README.md) for ADR policy.
 
 ## Samples
 
@@ -270,7 +270,7 @@ See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for 
 
 ## Build and Release
 
-- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore` + `build`) on .NET 9.
+- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore`, `build`, `test`, and format/style/analyzer checks) on .NET 9.
 - **NuGet**: the [Publish](.github/workflows/nuget_publish.yml) workflow is triggered manually; it packs in Release and pushes to NuGet (samples and tests excluded).
 - **Versioning**: managed in `src/version.props`; currently `0.0.1-alpha`, so APIs may change. Package metadata lives in `src/nuget.props`.
 

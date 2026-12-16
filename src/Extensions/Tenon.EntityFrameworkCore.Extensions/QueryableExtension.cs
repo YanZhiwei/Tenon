@@ -19,7 +19,7 @@ public static class QueryableExtension
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(token);
-            return new PagedList<T>(items, pageIndex,pageSize, totalCount);
+            return new PagedList<T>(items, pageIndex, pageSize, totalCount);
         }
 
         return new PagedList<T>(Enumerable.Empty<T>(), 0, 0, 0);

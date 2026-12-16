@@ -13,42 +13,42 @@ public interface IRepository<TEntity, in TKey> where TEntity : IEntity<TKey>
     /// 异步插入单个实体
     /// </summary>
     Task<int> InsertAsync(TEntity entity, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步插入多个实体
     /// </summary>
     Task<int> InsertAsync(IEnumerable<TEntity> entities, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步更新单个实体
     /// </summary>
     Task<int> UpdateAsync(TEntity entity, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步更新多个实体
     /// </summary>
     Task<int> UpdateAsync(IEnumerable<TEntity> entities, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步检查是否存在满足条件的实体
     /// </summary>
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> whereExpression, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步获取满足条件的实体数量
     /// </summary>
     Task<long> CountAsync(Expression<Func<TEntity, bool>> whereExpression, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步删除单个实体
     /// </summary>
     Task<int> RemoveAsync(TEntity entity, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步根据主键删除实体
     /// </summary>
     Task<int> RemoveAsync(TKey keyValue, CancellationToken token = default);
-    
+
     /// <summary>
     /// 异步删除多个实体
     /// </summary>

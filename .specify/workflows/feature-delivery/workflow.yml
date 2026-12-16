@@ -1,0 +1,1438 @@
+schema_version: "1.0"
+workflow:
+  id: "feature-delivery"
+  name: "Spec Kit Feature Delivery"
+  version: "0.10.1"
+  author: "Yan Zhiwei"
+  description: "Evidence-first Feature delivery with bounded research, role-aware context and cooperation planning, approved slices, guarded execution, review, and handoff."
+
+requires:
+  speckit_version: ">=1.2.3"
+  integrations:
+    any: ["codex", "claude", "copilot", "gemini", "opencode", "cursor-agent", "generic"]
+
+inputs:
+  delivery_run:
+    type: string
+    required: true
+    prompt: "Unique delivery run id (safe single path segment; reuse on resume)"
+  spec:
+    type: string
+    required: true
+    prompt: "Describe the feature or architectural change"
+  integration:
+    type: string
+    default: "auto"
+    prompt: "Integration to use; auto selects the project's default"
+  runtime_python:
+    type: string
+    default: "python"
+    prompt: "Verified Python 3.11+ invocation (for example python, python3, or py -3 on Windows)"
+  with_docs_sync:
+    type: boolean
+    default: true
+    prompt: "Run configured documentation synchronization?"
+  with_observe:
+    type: boolean
+    default: false
+    prompt: "Run the selected Playwright acceptance scenario?"
+  capture_screenshots:
+    type: boolean
+    default: false
+    prompt: "Capture screenshots of the agreed screen when observation is enabled?"
+
+steps:
+  - id: runtime-init
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} init
+      --run {{ inputs.delivery_run }} --lane feature
+
+  - id: delivery-doctor
+    command: speckit.delivery.doctor
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input: { args: "lane=feature delivery_run={{ inputs.delivery_run }} {{ inputs.spec }}" }
+
+  - id: doctor-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind doctor
+
+  - id: decision-discover
+    command: speckit.decision.context
+    integration: "{{ inputs.integration }}"
+    input: { args: "mode=discover lane=feature delivery_run={{ inputs.delivery_run }} {{ inputs.spec }}" }
+
+  - id: explore
+    command: speckit.delivery.explore
+    integration: "{{ inputs.integration }}"
+    input: { args: "lane=feature delivery_run={{ inputs.delivery_run }} {{ inputs.spec }} Resolve and record Artifact language from the request or project convention per .specify/extensions/delivery/templates/language.md; write the packet and presentation in it. Persist .specify/delivery/{{ inputs.delivery_run }}/exploration.md before returning. Do not invent a Feature directory before Core Specify creates one. No context-only workflow handoff." }
+
+  - id: runtime-phase-exploration
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} phase
+      --run {{ inputs.delivery_run }} --name exploration
+
+  - id: runtime-present-scope
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+      --run {{ inputs.delivery_run }} --name scope
+      --input .specify/delivery/{{ inputs.delivery_run }}/exploration.md
+
+  - id: scope-gate
+    show_file: ".specify/delivery/{{ inputs.delivery_run }}/exploration.md"
+    type: gate
+    message: "Review the discussion type, current implementation baseline (entry points, flow, ownership, tests, constraints, and gaps), the candidate tree, code/history/GitHub evidence tied to those gaps, alternatives and architecture direction, exclusions, risks, and unknowns in the conversation. For a new capability, new mechanism, or architecture/mechanism change, confirm the architecture direction comparison; a small understood extension must state why it is unnecessary. Approve only when exploration is ready, the baseline and gaps are credible, the Feature lane is appropriate, and any non-critical evidence limitations are explicitly accepted; record scope approval in the packet or preserved context. Reject/stop on critical gaps or a lane change, carrying evidence to the appropriate lane."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: runtime-decide-scope
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+      --run {{ inputs.delivery_run }} --name scope
+      --choice {{ steps.scope-gate.output.choice }} --source workflow-gate
+
+  - id: specify
+    command: speckit.specify
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        {{ inputs.spec }}
+        delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        scope_approval={{ steps.scope-gate.output.choice }}
+        Read this exact persisted exploration packet. Record the actual supplied
+        scope-gate choice, approved scope/snapshot, and accepted limitations there
+        before specifying; missing packet/approval or changed scope/snapshot stops
+        progression. Consume its source/history/reference evidence, boundaries,
+        and unknowns. Keep this canonical run path when the Feature location
+        becomes known and emit exactly one `FEATURE_DIR: <project-relative-directory>`
+        line in the packet. Honor artifact_policy. Write the spec's reader-facing
+        prose in the packet's recorded Artifact language per
+        .specify/extensions/delivery/templates/language.md; the Core prompt and
+        template do not decide the artifact language. Keep
+        code, paths, identifiers, and machine fields literal. Specify behavior and
+        acceptance, not locked file design; stop and renew scope approval for
+        material expansion or a lane change.
+
+  - id: runtime-bind-feature
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} bind
+      --run {{ inputs.delivery_run }}
+      --feature-from-packet .specify/delivery/{{ inputs.delivery_run }}/exploration.md
+
+  - id: specify-review
+    command: speckit.delivery.route
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=stage-review stage=specify lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Reproduce the complete bound spec.md in the
+        conversation with its path, HEAD, and hash. Follow
+        .specify/extensions/delivery/templates/language.md and report a
+        reader-facing prose language mismatch or missing file as a blocker. Do
+        not edit or record approval.
+
+  - id: specify-review-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind stage-review --review-stage specify --workflow-step specify-review
+
+  - id: specify-review-gate
+    type: gate
+    message: "Review the complete spec.md shown above before Clarify. Continue only when its problem framing, requirements, acceptance criteria, scope, and reader-facing prose language match the approved scope and resolved artifact language. This is a Spec Kit reading review, not a Delivery approval or design approval; reject for a revision or renewed scope approval."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: clarify-runtime-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage clarify
+
+  - id: clarify
+    command: speckit.clarify
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        runtime_stage=clarify
+        runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-clarify.json
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Use the approved exploration and spec; preserve
+        evidence-backed scope and surface material changes for renewed approval.
+        Write clarified requirements and reader-facing prose in the packet's
+        recorded Artifact language per
+        .specify/extensions/delivery/templates/language.md. Read
+        .specify/extensions/delivery/templates/runtime.md and
+        .specify/extensions/delivery/templates/core-adapter.md in full. Read the
+        pending runtime input and write the native report, machine native receipt, and normalized envelope defined by runtime.md
+        only at the supplied runtime result path.
+
+  - id: clarify-runtime-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage clarify
+
+  - id: clarify-needs
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind clarification
+
+  - id: clarification-approval
+    type: if
+    condition: "{{ steps.clarify-needs.output.stdout == 'true' }}"
+    then:
+      - id: runtime-present-clarification
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+          --run {{ inputs.delivery_run }} --name clarification
+          --input .specify/delivery/{{ inputs.delivery_run }}/exploration.md --binding spec
+      - id: clarify-gate
+        type: gate
+        message: "Review clarified requirements before architecture planning. Approve only the current run's presented clarification inputs; reject material scope changes for renewed exploration approval."
+        options: [approve, reject]
+        on_reject: abort
+      - id: runtime-decide-clarification
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+          --run {{ inputs.delivery_run }} --name clarification
+          --choice {{ steps.clarify-gate.output.choice }} --source workflow-gate
+
+  - id: clarify-review
+    command: speckit.delivery.route
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=stage-review stage=clarify lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Reproduce the complete final spec.md and the bound
+        clarification checklist in the conversation. Follow
+        .specify/extensions/delivery/templates/language.md and report a
+        reader-facing prose language mismatch or missing required file as a
+        blocker. Do not edit or record approval.
+
+  - id: clarify-review-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind stage-review --review-stage clarify --workflow-step clarify-review
+
+  - id: clarify-review-gate
+    type: gate
+    message: "Review the complete final spec.md and checklist shown above. Continue only when clarified behavior, acceptance criteria, scope, and reader-facing prose language match the approved scope and resolved artifact language, and the route did not report STAGE_REVIEW: blocked. This is a Spec Kit reading review, not a Delivery approval or design approval; a language mismatch or material scope change returns to its owner."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: runtime-phase-planning
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} phase
+      --run {{ inputs.delivery_run }} --name planning
+
+  - id: decision-resolve
+    command: speckit.decision.context
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        mode=resolve lane=feature delivery_run={{ inputs.delivery_run }}
+        clarification_choice={{ steps.clarify-gate.output.choice | default('not-required') }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Read the approved exploration and clarified runtime
+        result; surface any scope-changing ADR conflict before planning. Write
+        decision-context.md prose in the packet's recorded Artifact language per
+        .specify/extensions/delivery/templates/language.md.
+
+  - id: code-context
+    command: speckit.delivery.context
+    integration: "{{ inputs.integration }}"
+    input: { args: "lane=feature delivery_run={{ inputs.delivery_run }} {{ inputs.spec }} Reuse the current Explore map and write only this run's code-context.md when a concrete gap remains." }
+
+  - id: plan
+    command: speckit.plan
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        {{ inputs.spec }}
+        delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        Consume this exact approved exploration packet, clarified spec, and
+        resolved decision context. Write the plan's reader-facing prose in the
+        packet's recorded Artifact language per
+        .specify/extensions/delivery/templates/language.md; keep code, paths,
+        identifiers, and machine fields literal. Follow the Plan checkpoint
+        format in the
+        installed delivery/templates/exploration.md, including Architecture
+        constraints, cooperation/context planning, and optional skill methods,
+        before choosing the design. Use its Phase handoff contract for focused
+        required/conditional reading and expected evidence. Keep
+        the constraint table and exact design in the actual feature plan.md;
+        record its exact path in the canonical exploration packet. Prepare
+        constraint sources, design responses, verification owners/mechanisms and
+        gaps with the finalized change tree, file responsibilities, interfaces and
+        data flow, test paths and commands, compatibility/migration/security risks,
+        and differences from approved scope. Stop for renewed scope approval on
+        material expansion; scope approval alone is not design approval. Do not implement.
+
+  - id: decision-propose
+    command: speckit.decision.propose
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Read this packet's exact plan and establish the Proposed
+        ADR baseline. If the after_plan hook already established this exact
+        plan's baseline and recorded its presented fingerprint/method/input
+        manifest in this packet, verify that identity against the unchanged
+        plan bytes and reuse it instead of proposing twice. Then, as Delivery
+        coordinator, follow the installed Plan
+        checkpoint to record the final presented fingerprint/method/input manifest
+        in this packet and present the design, ADR baseline, and Architecture
+        constraints plus the cooperation/context plan for the existing plan gate.
+        Write the design inputs file defined by delivery/templates/runtime.md for
+        this review, even if no additional files apply. Never infer approval.
+
+  - id: design-present
+    type: shell
+    output_format: json
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+      --run {{ inputs.delivery_run }} --name design
+      --input .specify/delivery/{{ inputs.delivery_run }}/exploration.md
+      --file .specify/delivery/{{ inputs.delivery_run }}/runtime/design-inputs.json
+
+  - id: plan-review
+    command: speckit.delivery.route
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=stage-review stage=plan lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Use runtime status approval_provenance.design.inputs
+        for the exact files and hashes in the pending presentation, including plan.md,
+        research.md, data-model.md, quickstart.md, contracts and the ADR baseline
+        when present. A changed file or reader-facing language mismatch blocks
+        presentation. Do not edit inputs or record approval.
+
+  - id: plan-review-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind stage-review --review-stage plan --workflow-step plan-review
+
+  - id: plan-gate
+    type: gate
+    message: "Approve the complete plan and supporting files shown above: finalized directory tree, file responsibilities, interfaces, tests/commands, risks, Proposed ADR baseline, Architecture constraints table, and cooperation/context plan before task generation. Review role inputs, research versus implementation concurrency, shared-path dependencies, integration verification, and reviewer independence under the installed Plan checkpoint. Each binding constraint needs a design response, verification owner and credible mechanism; planned checks and semantic-only or unsupported coverage remain explicit. Decision-critical gaps block approval. Record design approval against this plan; material scope changes require renewed scope approval."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: design-decide
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+      --run {{ inputs.delivery_run }} --name design --choice {{ steps.plan-gate.output.choice }} --source workflow-gate
+
+  - id: tasks
+    command: speckit.tasks
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        design_approval={{ steps.plan-gate.output.choice }} {{ inputs.spec }}
+        Read .specify/extensions/delivery/templates/core-adapter.md in full before
+        generating Tasks; it defines one independently verifiable green vertical
+        Task rather than separate TDD-step items. Read the approved exploration,
+        spec, exact plan path recorded in that packet, and ADR baseline. Write the
+        task descriptions and reader-facing prose in the packet's recorded Artifact
+        language per .specify/extensions/delivery/templates/language.md; keep task
+        IDs, paths, commands, and machine fields literal. Recompute the presented plan/requirements/policy
+        identity using the stored method and input manifest; only after a match
+        record the supplied plan-gate choice. Derive independently verifiable
+        vertical green tasks with exact change/test paths, applicable constraint IDs,
+        cooperation-plan dependencies, role reading references, and planned
+        verification work. Keep semantic checks assigned to their named
+        reviewer; do not invent executable coverage. Material expansion returns to
+        scope/design approval.
+
+  - id: tasks-review
+    command: speckit.delivery.route
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=stage-review stage=tasks lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Reproduce the complete tasks.md in the conversation
+        with its path, HEAD, and hash. Follow
+        .specify/extensions/delivery/templates/language.md and report a
+        reader-facing prose language mismatch or missing file as a blocker. Do
+        not edit or record approval.
+
+  - id: tasks-review-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind stage-review --review-stage tasks --workflow-step tasks-review
+
+  - id: tasks-review-gate
+    type: gate
+    message: "Review the complete tasks.md shown above before Slice/Analyze. Continue only when the dependency-ready queue, exact change/test paths, verification work, and reader-facing prose language match the approved plan and resolved artifact language. This is a Spec Kit reading review, not the execution/slice approval; reject for a revised task queue."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: slice
+    command: speckit.delivery.slice
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+        design_approval={{ steps.plan-gate.output.choice }} {{ inputs.spec }}
+        Read the approved plan, the User Story sections in spec.md, and generated
+        tasks. Reuse the existing Spec Kit US1/US2/... identifiers in behavior
+        slices and keep the story identity in spec.md. If the after_tasks hook
+        already wrote a current slice plan whose fingerprint matches the
+        unchanged approved plan/tasks and maps every Task ID exactly once,
+        verify and reuse it instead of replanning. Otherwise map every task exactly once,
+        classify trunk safety with executable evidence, derive the merge mode, and
+        write the slice plan in the packet's recorded Artifact language per
+        .specify/extensions/delivery/templates/language.md; keep task IDs, paths,
+        flags, and machine fields literal. Do not edit tasks.md or implement. Return
+        needs_decision instead of forcing a mode when evidence or policy is missing.
+
+  - id: analyze-runtime-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage analyze
+
+  - id: analyze
+    command: speckit.analyze
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        runtime_stage=analyze
+        runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-analyze.json
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+        Read .specify/extensions/delivery/templates/runtime.md and
+        .specify/extensions/delivery/templates/core-adapter.md in full. Write the
+        report's reader-facing prose in the packet's recorded Artifact language
+        per .specify/extensions/delivery/templates/language.md. Analyze
+        the planned slices against the exact approved plan before the
+        combined execution/slice gate. Verify every task is mapped to exactly one
+        planned slice, every acceptance requirement and binding Architecture
+        constraint has task/verification coverage, the dependency order is acyclic,
+        and every slice has verification and rollback. Report missing constraint
+        IDs, verification work, or review owners as blocking findings; planned or
+        unsupported checks are not execution evidence. Read the pending runtime
+        input and write the native report, machine native receipt, and normalized envelope defined by runtime.md at the supplied path.
+
+  - id: analyze-runtime-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage analyze
+
+  - id: analyze-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind analyze
+
+  - id: analyze-review
+    command: speckit.delivery.route
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=stage-review stage=analyze lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+        {{ inputs.spec }} Reproduce the current Analyze report and its
+        task/coverage findings, plus tasks.md coverage and the checklist when
+        present. Follow .specify/extensions/delivery/templates/language.md and
+        report a reader-facing prose language mismatch or missing required file
+        as a blocker. Do not edit or record approval.
+
+  - id: analyze-review-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind stage-review --review-stage analyze --workflow-step analyze-review
+
+  - id: execution-present
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+      --run {{ inputs.delivery_run }} --name execution --binding spec --binding plan --binding tasks
+      --input .specify/delivery/{{ inputs.delivery_run }}/slices.md
+
+  - id: slice-gate
+    show_file: ".specify/delivery/{{ inputs.delivery_run }}/slices.md"
+    type: gate
+    message: "Confirm every blocking Spec/Plan/Tasks/analyze finding is resolved and execution is ready, using the Analyze report and files shown above. Review the slice table, task coverage, trunk-safety evidence, merge mode, diff budgets, flags, verification, rollback, and merge policy. A failed or incomplete Analyze result, context-only choice, or unknown slice is not approval. This is the single combined execution/slice gate; record its actual choice through the Delivery-owned writer."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: execution-decide
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+      --run {{ inputs.delivery_run }} --name execution --choice {{ steps.slice-gate.output.choice }} --source workflow-gate
+
+  - id: slice-approval
+    command: speckit.delivery.slice
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=record-approval lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+        design_approval={{ steps.plan-gate.output.choice }}
+        slice_approval={{ steps.slice-gate.output.choice }} {{ inputs.spec }}
+        Record the actual combined gate choice and current approved snapshot in
+        displayed slices.md; stop on a missing fingerprint, changed plan, failed
+        Analyze result, or missing choice. Do not replan or edit tasks/source.
+
+  - id: planning-checkpoint-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage checkpoint
+
+  - id: planning-checkpoint
+    command: speckit.delivery.route
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        action=checkpoint stage=initial lane=feature delivery_run={{ inputs.delivery_run }}
+        runtime_stage=checkpoint runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-checkpoint.json
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+        slice_approval={{ steps.slice-gate.output.choice }} {{ inputs.spec }}
+        Read .specify/extensions/delivery/templates/runtime.md and core-adapter.md.
+        Perform only an already project-authorized exact planning-path commit,
+        preserve original approvals, and write the native SD_CORE_HANDOFF plus
+        normalized checkpoint result. Missing authorization or unrelated dirty work blocks.
+
+  - id: planning-checkpoint-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage checkpoint
+
+  - id: runtime-require-planning
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind planning
+
+  - id: runtime-phase-execution
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} phase
+      --run {{ inputs.delivery_run }} --name execution
+
+  - id: ralph
+    command: speckit.ralph.run
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+        slice_approval={{ steps.slice-gate.output.choice }}
+        with_docs_sync={{ inputs.with_docs_sync | to_json }} {{ inputs.spec }}
+        Require the actual combined slice/execution approval and unchanged slice
+        plan. Execute only tasks from tasks.md, in slice order. Stop at each
+        approved boundary and follow the configured task_closure_mode. In
+        per-task mode, run declared task-scoped quality/standards/review and
+        slice verification before closing each task. In batch mode, record each
+        implementation commit and task progress without per-task owner receipts,
+        keep formal verification for the final candidate, and do not create
+        per-slice verification receipts. Do not create, push, or merge a PR.
+
+  - id: task-implementation-after-ralph
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind task-implementation
+
+  - id: quality-after-ralph-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind quality
+
+  - id: quality-after-ralph-if-needed
+    type: if
+    condition: "{{ steps.quality-after-ralph-needed.output.stdout == 'true' }}"
+    then:
+      - id: quality-after-ralph-runtime-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage quality
+
+      - id: quality-after-ralph
+        command: speckit.quality.check
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+            runtime_stage=quality runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-quality.json
+            {{ inputs.spec }} Read the pending runtime input, preserve original check receipts in the native report/data, and write the machine native receipt plus normalized envelope.
+
+      - id: quality-after-ralph-runtime-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage quality
+
+  - id: standards-after-ralph-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind standards
+
+  - id: standards-after-ralph-if-needed
+    type: if
+    condition: "{{ steps.standards-after-ralph-needed.output.stdout == 'true' }}"
+    then:
+      - id: standards-after-ralph-runtime-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage standards
+
+      - id: standards-after-ralph
+        command: speckit.review.standards
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }}
+            exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+            scope=outgoing-diff runtime_stage=standards
+            runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-standards.json
+            {{ inputs.spec }} Resolve and validate this packet's approved plan identity before reviewing applicable Architecture constraints. Read the pending runtime input and write the native report, machine native receipt, and normalized envelope defined by runtime.md.
+
+      - id: standards-after-ralph-runtime-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage standards
+
+  - id: converge-runtime-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage converge
+
+  - id: converge
+    command: speckit.converge
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        runtime_stage=converge runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-converge.json
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }}
+        Read .specify/extensions/delivery/templates/core-adapter.md and
+        .specify/extensions/delivery/templates/runtime.md in full, plus the pending input. Assess
+        the current code against Spec/Plan/Tasks append-only; do not rewrite or
+        execute the queue. Write a native report, machine native receipt, and normalized envelope defined by runtime.md at the
+        supplied path. If no gap exists, leave tasks.md byte-identical.
+
+  - id: converge-runtime-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage converge
+
+  - id: convergence-needs
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind convergence
+
+  - id: convergence-if-needed
+    type: if
+    condition: "{{ steps.convergence-needs.output.stdout == 'true' }}"
+    then:
+      - id: convergence-loop
+        type: do-while
+        condition: "{{ steps.convergence-next.output.stdout == 'true' }}"
+        max_iterations: 3
+        steps:
+          - id: convergence-reserve
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} reserve
+              --run {{ inputs.delivery_run }} --kind convergence
+              --scope outgoing-diff --plain
+
+          - id: converge-review
+            command: speckit.delivery.route
+            capture: true
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                action=stage-review stage=converge lane=feature delivery_run={{ inputs.delivery_run }}
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                {{ inputs.spec }} Reproduce the complete appended tasks.md and
+                the current Analyze report before renewed slicing. Follow
+                .specify/extensions/delivery/templates/language.md and report a
+                reader-facing prose language mismatch or missing required file
+                as a blocker. Do not edit or record approval.
+
+          - id: converge-review-require
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+              --run {{ inputs.delivery_run }} --kind stage-review --review-stage converge --workflow-step converge-review
+
+          - id: converge-review-gate
+            type: gate
+            message: "Review the appended tasks.md and current Analyze report shown above before renewed slicing. Continue only when the appended queue, coverage, and reader-facing prose language match the approved design and resolved artifact language. This is a Spec Kit reading review, not the renewed execution/slice approval."
+            options: [approve, reject]
+            on_reject: abort
+
+          - id: convergence-slice
+            command: speckit.delivery.slice
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }}
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+                design_approval={{ steps.plan-gate.output.choice }} {{ inputs.spec }}
+                Plan a renewed slice mapping for every actual appended TaskID.
+                If the after_converge hook already planned this exact renewed
+                mapping with preserved history, verify and reuse it instead of
+                replanning. Preserve prior receipt history and boundaries; mark the changed
+                mapping pending until the new combined gate. Do not edit tasks.md.
+
+          - id: convergence-analyze-runtime-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage analyze
+
+          - id: convergence-analyze
+            command: speckit.analyze
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} runtime_stage=analyze
+                runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-analyze.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+                Read .specify/extensions/delivery/templates/runtime.md and
+                .specify/extensions/delivery/templates/core-adapter.md in full.
+                Analyze the appended queue against the Slice owner's newly
+                presented mapping. Validate coverage read-only; never assign or
+                edit a slice yourself. Write the native report, machine native receipt, and normalized envelope defined by runtime.md.
+
+          - id: convergence-analyze-runtime-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage analyze
+
+          - id: convergence-analyze-require
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+              --run {{ inputs.delivery_run }} --kind analyze
+
+          - id: convergence-execution-present
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+              --run {{ inputs.delivery_run }} --name execution --binding spec --binding plan --binding tasks
+              --input .specify/delivery/{{ inputs.delivery_run }}/slices.md
+
+          - id: convergence-slice-gate
+            type: gate
+            show_file: ".specify/delivery/{{ inputs.delivery_run }}/slices.md"
+            message: "Approve the newly presented appended-task mapping and execution readiness only after current Analyze passed. Preserve prior completed-slice evidence; a material scope/design change returns to its owning gate."
+            options: [approve, reject]
+            on_reject: abort
+
+          - id: convergence-execution-decide
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+              --run {{ inputs.delivery_run }} --name execution --choice {{ steps.convergence-slice-gate.output.choice }} --source workflow-gate
+
+          - id: convergence-slice-approval
+            command: speckit.delivery.slice
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                action=record-approval lane=feature delivery_run={{ inputs.delivery_run }}
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+                design_approval={{ steps.plan-gate.output.choice }}
+                slice_approval={{ steps.convergence-slice-gate.output.choice }} {{ inputs.spec }}
+                Record only this actual renewed gate choice against its unchanged
+                presented mapping; preserve the prior approval/receipt history.
+
+          - id: convergence-checkpoint-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage checkpoint
+
+          - id: convergence-checkpoint
+            command: speckit.delivery.route
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                action=checkpoint stage=converge lane=feature delivery_run={{ inputs.delivery_run }}
+                runtime_stage=checkpoint runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-checkpoint.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+                Use only the project's existing Git authorization for the exact
+                appended planning paths; changed slice mapping returns for renewed
+                approval. Preserve the Analyze result and write the native handoff
+                plus normalized checkpoint result before Ralph.
+
+          - id: convergence-checkpoint-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage checkpoint
+
+          - id: convergence-planning-checkpoint
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+              --run {{ inputs.delivery_run }} --kind planning
+
+          - id: convergence-ralph
+            command: speckit.ralph.run
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }}
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+                slice_approval={{ steps.convergence-slice-gate.output.choice }}
+                with_docs_sync={{ inputs.with_docs_sync | to_json }} {{ inputs.spec }}
+                Complete only dependency-ready tasks appended by the current
+                Converge result after the planning checkpoint; preserve the sole
+                tasks.md queue and approved slice mapping.
+
+          - id: convergence-task-implementation
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+              --run {{ inputs.delivery_run }} --kind task-implementation
+
+          - id: convergence-quality-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage quality
+
+          - id: convergence-quality
+            command: speckit.quality.check
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+                runtime_stage=quality runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-quality.json
+                {{ inputs.spec }} Refresh original check receipts after appended-task execution.
+
+          - id: convergence-quality-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage quality
+
+          - id: convergence-standards-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage standards
+
+          - id: convergence-standards
+            command: speckit.review.standards
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+                runtime_stage=standards runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-standards.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }}
+                Refresh the standards report for the appended-task contents and policy.
+
+          - id: convergence-standards-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage standards
+
+          - id: convergence-recheck-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage converge
+
+          - id: convergence-recheck
+            command: speckit.converge
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} runtime_stage=converge
+                runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-converge.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }}
+                Read .specify/extensions/delivery/templates/core-adapter.md and
+                .specify/extensions/delivery/templates/runtime.md in full. Reassess
+                after this bounded appended-task pass. Preserve append-only
+                tasks.md and write the native report, machine native receipt, and normalized envelope defined by runtime.md.
+
+          - id: convergence-recheck-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage converge
+
+          - id: convergence-complete
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} complete
+              --run {{ inputs.delivery_run }} --kind convergence
+              --scope outgoing-diff --attempt {{ steps.convergence-reserve.output.stdout }}
+
+          - id: convergence-next
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+              --run {{ inputs.delivery_run }} --kind convergence
+
+  - id: convergence-require
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind convergence
+
+  - id: simplify-runtime-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage simplify
+
+  - id: simplify-scan
+    command: speckit.simplify.scan
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }} scope=diff
+        runtime_stage=simplify runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-simplify.json
+        {{ inputs.spec }} Read the pending runtime input and write only this run's canonical simplifications.md plus the machine native receipt and normalized envelope; do not edit source or tasks.md.
+
+  - id: simplify-runtime-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage simplify
+
+  - id: simplify-needs
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind simplification
+
+  - id: simplify-if-needed
+    type: if
+    condition: "{{ steps.simplify-needs.output.stdout == 'true' }}"
+    then:
+      - id: simplify-present
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} present
+          --run {{ inputs.delivery_run }} --name simplify
+          --input .specify/delivery/{{ inputs.delivery_run }}/simplifications.md
+      - id: simplify-gate
+        type: gate
+        show_file: ".specify/delivery/{{ inputs.delivery_run }}/simplifications.md"
+        message: "Approve the presented candidate IDs for the existing Feature owner to apply, or reject all candidates and continue this delivery without simplification. Scope/design expansion requires its owning approval."
+        options: [approve, reject]
+        on_reject: skip
+      - id: simplify-decide
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} decide
+          --run {{ inputs.delivery_run }} --name simplify
+          --choice {{ steps.simplify-gate.output.choice }} --source workflow-gate
+      - id: simplify-accepted
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+          --run {{ inputs.delivery_run }} --kind accepted-simplification
+      - id: simplify-apply-if-accepted
+        type: if
+        condition: "{{ steps.simplify-accepted.output.stdout == 'true' }}"
+        then:
+          - id: simplify-apply
+            command: speckit.delivery.route
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                action=apply-simplification lane=feature delivery_run={{ inputs.delivery_run }}
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md
+                with_docs_sync={{ inputs.with_docs_sync | to_json }} {{ inputs.spec }}
+                Read the immutable proposal and actual runtime gate receipt. Route
+                accepted IDs through Core-owned Tasks, Analyze, renewed slice
+                approval if mapping changes, an authorized planning checkpoint,
+                and Ralph. Keep the proposal unchanged and tasks.md the only queue.
+          - id: simplify-verify-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage simplify-verify
+          - id: simplify-verify
+            command: speckit.simplify.verify
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }}
+                runtime_stage=simplify-verify runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-simplify-verify.json
+                {{ inputs.spec }} Verify every actual accepted candidate after lane-owned application; keep the immutable proposal and write the native verification report under runtime.
+          - id: simplify-verify-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage simplify-verify
+          - id: simplify-verify-require
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+              --run {{ inputs.delivery_run }} --kind simplify-verify
+
+  - id: docs-sync
+    type: if
+    condition: "{{ inputs.with_docs_sync }}"
+    then:
+      - id: docs-sync-run
+        command: speckit.docs-sync.run
+        integration: "{{ inputs.integration }}"
+        input: { args: "delivery_run={{ inputs.delivery_run }} lane=feature {{ inputs.spec }}" }
+
+  - id: package-readme
+    command: speckit.docs-sync.package-readme
+    integration: "{{ inputs.integration }}"
+    input: { args: "delivery_run={{ inputs.delivery_run }} lane=feature repair=0 scope=outgoing-diff {{ inputs.spec }} Derive from actual package contents and changed surfaces; judge the project README index and structure; emit PACKAGE_README_VERDICT, README_STRUCTURE and INPUT_IDENTITY." }
+
+  - id: quality-before-review-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind quality
+
+  - id: quality-before-review-if-needed
+    type: if
+    condition: "{{ steps.quality-before-review-needed.output.stdout == 'true' }}"
+    then:
+      - id: quality-before-review-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage quality
+
+      - id: quality-before-review
+        command: speckit.quality.check
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+            runtime_stage=quality runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-quality.json
+            {{ inputs.spec }} Refresh quality after package/docs synchronization only when the prior receipt is stale; a current pass is reusable.
+
+      - id: quality-before-review-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage quality
+
+  - id: standards-before-review-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind standards
+
+  - id: standards-before-review-if-needed
+    type: if
+    condition: "{{ steps.standards-before-review-needed.output.stdout == 'true' }}"
+    then:
+      - id: standards-before-review-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage standards
+
+      - id: standards-before-review
+        command: speckit.review.standards
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }}
+            exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+            scope=outgoing-diff runtime_stage=standards
+            runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-standards.json
+            {{ inputs.spec }} Refresh standards after package/docs synchronization only when the prior receipt is stale; a current pass is reusable.
+
+      - id: standards-before-review-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage standards
+
+  - id: review-initial-begin
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+      --run {{ inputs.delivery_run }} --stage review
+
+  - id: review-initial
+    command: speckit.review.run
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        delivery_run={{ inputs.delivery_run }} lane=feature runtime_stage=review
+        runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-review.json
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        scope=outgoing-diff slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+        Independently review all six dimensions, cross-slice integration, and prior
+        finding IDs. Read the pending runtime input and write the native report, machine native receipt, and normalized envelope defined by runtime.md; a complete pass is reusable only while its inputs remain current.
+
+  - id: review-initial-record
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+      --run {{ inputs.delivery_run }} --stage review
+
+  - id: review-needs-repair
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind repair
+
+  - id: review-repair-if-needed
+    type: if
+    condition: "{{ steps.review-needs-repair.output.stdout == 'true' }}"
+    then:
+      - id: review-repair-loop
+        type: do-while
+        condition: "{{ steps.review-next.output.stdout == 'true' }}"
+        max_iterations: 3
+        steps:
+          - id: review-reserve
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} reserve
+              --run {{ inputs.delivery_run }} --kind review --scope outgoing-diff --plain
+
+          - id: review-fix
+            type: shell
+            timeout: 1800
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} dispatch-review-fix
+              --run {{ inputs.delivery_run }} --attempt {{ steps.review-reserve.output.stdout }} --repair-slots 3
+
+          - id: review-repair-quality-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage quality
+
+          - id: review-repair-quality
+            command: speckit.quality.check
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+                runtime_stage=quality runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-quality.json
+                {{ inputs.spec }} Refresh Quality for the repaired contents.
+
+          - id: review-repair-quality-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage quality
+
+          - id: review-repair-standards-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage standards
+
+          - id: review-repair-standards
+            command: speckit.review.standards
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+                runtime_stage=standards runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-standards.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }} Refresh Standards for the repaired contents.
+
+          - id: review-repair-standards-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage standards
+
+          - id: review-recheck-begin
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+              --run {{ inputs.delivery_run }} --stage review
+
+          - id: review-recheck
+            command: speckit.review.run
+            integration: "{{ inputs.integration }}"
+            input:
+              args: >-
+                delivery_run={{ inputs.delivery_run }} lane=feature runtime_stage=review
+                runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-review.json
+                exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+                scope=outgoing-diff slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+                Re-review the repaired contents independently, retaining every prior
+                finding ID and recording explicit resolution evidence.
+
+          - id: review-recheck-record
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+              --run {{ inputs.delivery_run }} --stage review
+
+          - id: review-complete
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} complete
+              --run {{ inputs.delivery_run }} --kind review --scope outgoing-diff
+              --attempt {{ steps.review-reserve.output.stdout }}
+
+          - id: review-next
+            type: shell
+            run: >-
+              {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+              --run {{ inputs.delivery_run }} --kind repair
+
+  - id: review-final
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind review
+
+  - id: review-gate
+    type: gate
+    message: "Approve only a complete current snapshot-bound REVIEW_VERDICT: pass across all six dimensions, with actual independence or explicitly accepted degradation, full required coverage including applicable ADR verification, and verified closure of prior blockers. Blocked/incomplete Review stops delivery."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: decision-finalize
+    command: speckit.decision.finalize
+    integration: "{{ inputs.integration }}"
+    input: { args: "lane=feature delivery_run={{ inputs.delivery_run }} exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }} Read the exact approved plan and ADR baseline from this packet; do not finalize a different feature's decisions." }
+
+  - id: decision-check
+    command: speckit.decision.check
+    integration: "{{ inputs.integration }}"
+    input: { args: "lane=feature delivery_run={{ inputs.delivery_run }} exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md {{ inputs.spec }} Validate the same run's ADR links and implementation; missing/ambiguous run identity blocks." }
+
+  - id: simplify-final-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind simplification-verification
+
+  - id: simplify-verify-final
+    type: if
+    condition: "{{ steps.simplify-final-needed.output.stdout == 'true' }}"
+    then:
+      - id: simplify-final-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage simplify-verify
+      - id: simplify-verify-final-run
+        command: speckit.simplify.verify
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }}
+            runtime_stage=simplify-verify runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-simplify-verify.json
+            {{ inputs.spec }} Recheck the accepted candidate IDs only after final decision/input changes; preserve the immutable proposal.
+      - id: simplify-final-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage simplify-verify
+      - id: simplify-final-require
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+          --run {{ inputs.delivery_run }} --kind simplify-verify
+
+  - id: review-close-needed
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} needs
+      --run {{ inputs.delivery_run }} --kind review
+
+  - id: review-close-if-stale
+    type: if
+    condition: "{{ steps.review-close-needed.output.stdout == 'true' }}"
+    then:
+      - id: close-quality-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage quality
+      - id: close-quality
+        command: speckit.quality.check
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+            runtime_stage=quality runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-quality.json
+            {{ inputs.spec }} Refresh original Quality receipts after post-review input changes; reuse only exact original checked-input evidence.
+      - id: close-quality-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage quality
+      - id: close-standards-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage standards
+      - id: close-standards
+        command: speckit.review.standards
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            lane=feature delivery_run={{ inputs.delivery_run }} scope=outgoing-diff
+            exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+            runtime_stage=standards runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-standards.json
+            {{ inputs.spec }} Refresh Standards for post-review ADR and policy changes.
+      - id: close-standards-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage standards
+      - id: review-close-begin
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} begin
+          --run {{ inputs.delivery_run }} --stage review
+      - id: review-close
+        command: speckit.review.run
+        integration: "{{ inputs.integration }}"
+        input:
+          args: >-
+            delivery_run={{ inputs.delivery_run }} lane=feature runtime_stage=review
+            runtime_result=.specify/delivery/{{ inputs.delivery_run }}/runtime/result-review.json
+            exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+            scope=outgoing-diff slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md {{ inputs.spec }}
+            Refresh the final review after post-review decision changes; do not add a repair round.
+      - id: review-close-record
+        type: shell
+        run: >-
+          {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} record
+          --run {{ inputs.delivery_run }} --stage review
+
+  - id: review-close-final
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind review
+
+  - id: approval-provenance
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind approval-provenance
+
+  - id: batch-gate
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} batch-gate
+      --run {{ inputs.delivery_run }}
+
+  - id: task-closure-before-evidence
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind task-closure
+
+  - id: observe-if-requested
+    type: if
+    condition: "{{ inputs.with_observe }}"
+    then:
+      - id: mature-skill-observe
+        command: speckit.delivery.skill
+        integration: "{{ inputs.integration }}"
+        continue_on_error: true
+        input:
+          args: >-
+            purpose=observe lane=feature delivery_run={{ inputs.delivery_run }}
+            scope=acceptance-observation
+            capture_screenshots={{ inputs.capture_screenshots }}
+            observation=.specify/delivery/{{ inputs.delivery_run }}/observations
+            {{ inputs.spec }} Use the approved User Story walkthrough and real
+            entry point from the same Delivery run. Exercise only the requested
+            scenario. Write the observation result and any permitted artifacts
+            under the supplied path using the shared Skill execution contract.
+
+  - id: evidence
+    command: speckit.evidence.collect
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        lane=feature delivery_run={{ inputs.delivery_run }}
+        evidence=.specify/delivery/{{ inputs.delivery_run }}/evidence.md
+        with_observe={{ inputs.with_observe }} capture_screenshots={{ inputs.capture_screenshots }}
+        observation=.specify/delivery/{{ inputs.delivery_run }}/observations
+        exploration=.specify/delivery/{{ inputs.delivery_run }}/exploration.md
+        {{ inputs.spec }} Bind this run's canonical evidence to the actual reviewed
+        content, approved requirements, observation result, and PR identity.
+
+  - id: runtime-require-evidence
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} require
+      --run {{ inputs.delivery_run }} --kind evidence
+
+  - id: handoff
+    command: speckit.delivery.handoff
+    integration: "{{ inputs.integration }}"
+    input: { args: "delivery_run={{ inputs.delivery_run }} lane=feature slices=.specify/delivery/{{ inputs.delivery_run }}/slices.md mode=auto {{ inputs.spec }} Render the final release-slice or rollup PR body from the approved slice plan. Include each User Story walkthrough and its advisory direction check when slice evidence exists. Include the merge plan, but do not push, create, or merge the PR." }
+
+  - id: runtime-phase-handoff
+    type: shell
+    run: >-
+      {{ inputs.runtime_python }} .specify/extensions/delivery/scripts/delivery_runtime.py --workflow-run {{ context.run_id }} phase
+      --run {{ inputs.delivery_run }} --name handoff

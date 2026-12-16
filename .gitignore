@@ -368,3 +368,21 @@ src/.vs/Tenon/v17/.suo
 .codex/
 .cursor/
 .claude/
+.codegraph/
+# BEGIN Spec Kit Delivery
+/.specify/workflows/runs/
+/.specify/delivery/*/runtime/
+/specs/
+/.specify/delivery/*/exploration.md
+/.specify/delivery/*/decision-context.md
+/.specify/delivery/*/code-context.md
+/.specify/delivery/*/slices.md
+/.specify/delivery/*/simplifications.md
+/.specify/delivery/*/checks/
+/.specify/delivery/*/receipts/
+/.specify/delivery/*/reviews/
+/.specify/delivery/*/task-verdicts.yml
+/.specify/delivery/*/slice-verdicts.yml
+/.specify/delivery/*/pull-request.md
+/.specify/delivery/*/pull-request-*.md
+# END Spec Kit Delivery

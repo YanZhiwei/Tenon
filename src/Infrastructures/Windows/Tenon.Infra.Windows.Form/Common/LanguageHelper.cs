@@ -32,7 +32,7 @@ public static class LanguageHelper
         if (control is MenuStrip)
         {
             resources.ApplyResources(control, control.Name);
-            var ms = (MenuStrip) control;
+            var ms = (MenuStrip)control;
             if (ms.Items.Count > 0)
                 foreach (ToolStripMenuItem c in ms.Items)
                     ApplyGlobalization(c, resources);

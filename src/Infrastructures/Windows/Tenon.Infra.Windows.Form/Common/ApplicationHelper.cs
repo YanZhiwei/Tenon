@@ -21,7 +21,7 @@ namespace Tenon.Infra.Windows.Form.Common
             oneInstancaAction(onlyRun);
         }
 
-       
+
 
         /// <summary>
         ///     捕获退出
@@ -84,8 +84,8 @@ namespace Tenon.Infra.Windows.Form.Common
         public static void SetWorkingSet(int maxSize, int minSize)
         {
             var process = Process.GetCurrentProcess();
-            process.MaxWorkingSet = (IntPtr) maxSize;
-            process.MinWorkingSet = (IntPtr) minSize;
+            process.MaxWorkingSet = (IntPtr)maxSize;
+            process.MinWorkingSet = (IntPtr)minSize;
         }
 
         #endregion Methods

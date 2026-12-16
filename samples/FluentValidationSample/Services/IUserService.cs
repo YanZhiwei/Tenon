@@ -15,4 +15,4 @@ public interface IUserService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>注册结果</returns>
     Task<ApiResult<UserRegistrationResultDto>> RegisterAsync(UserRegistrationRequest request, CancellationToken cancellationToken);
-} 
+}

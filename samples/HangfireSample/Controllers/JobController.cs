@@ -126,4 +126,4 @@ public class JobController : ControllerBase
             () => _sampleJobService.ExecuteFailableJob("Failable", shouldFail));
         return Ok(new { JobId = jobId });
     }
-} 
+}

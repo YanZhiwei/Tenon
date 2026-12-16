@@ -28,7 +28,7 @@ builder.Services.AddSingleton<IHangfireCacheProvider, HangfireMemoryCacheProvide
 builder.Services.AddHangfireServices(
     // 配置节
     builder.Configuration.GetSection("Hangfire"),
-    
+
     // 配置存储
     configureStorage: config =>
     {
@@ -55,7 +55,7 @@ builder.Services.AddHangfireServices(
             builder.Configuration.GetConnectionString("HangfireConnection"),
             storageOptions);
     },
-    
+
     // 配置服务器选项
     configureServer: options =>
     {

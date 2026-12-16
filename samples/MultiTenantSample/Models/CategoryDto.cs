@@ -9,17 +9,17 @@ public class CategoryDto
     /// 类别ID
     /// </summary>
     public long Id { get; set; }
-    
+
     /// <summary>
     /// 类别名称
     /// </summary>
     public required string Name { get; set; }
-    
+
     /// <summary>
     /// 类别描述
     /// </summary>
     public string? Description { get; set; }
-    
+
     /// <summary>
     /// 产品数量
     /// </summary>

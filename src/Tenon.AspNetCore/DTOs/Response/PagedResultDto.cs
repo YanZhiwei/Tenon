@@ -42,4 +42,4 @@ public class PagedResultDto<T> : IDto
     /// 是否有上一页
     /// </summary>
     public bool HasPreviousPage => PageIndex > 1;
-} 
+}

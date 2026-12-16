@@ -1,0 +1,161 @@
+schema_version: "1.0"
+# Governs Spec artifacts and the delivery run workspace (exploration, slices,
+# receipts, verdicts, reviews, rendered PR body). `evidence.md` is always the
+# durable record and its outcome is governed by speckit.delivery.close.
+artifact_policy: ephemeral
+issue_tracker: github
+context_files: [AGENTS.md]
+adr_directories: [docs/decisions]
+# Both bounds must be integers from 1 through 3. Malformed/out-of-range values
+# block; guarded workflows also cap actual repair/reassessment loops at three.
+max_convergence_rounds: 3
+max_review_fix_rounds: 3
+# Feature task closure mode. `batch` keeps tasks.md and per-task implementation
+# commits as progress, then runs final Quality/Standards/Review and batch-gate
+# once after implementation for the delivery candidate. `per-task` preserves
+# task-scoped passes and receipts before each task commit. Existing project
+# configurations that omit this key keep `per-task`; new projects default here.
+task_closure_mode: batch
+docs_sync: auto
+# Feature Review requirement-to-test coverage gate. Existing project
+# configurations that omit this block keep the `required` behavior below.
+# `id_prefixes` controls which numbered requirement/scenario IDs are mandatory.
+# Set `mode: off` only when the project has a separately governed acceptance
+# contract. `allow_not_applicable: false` requires a concrete test decision for
+# every identified requirement.
+requirement_test_gate:
+  mode: required # required | off
+  id_prefixes: [FR, NFR, AC, SC, US]
+  allow_not_applicable: true
+# Optional methods inside existing phases. Builtin requires no external skills or
+# extra model round. Explicit skill providers use reviewed local resources only;
+# templates/method-adapter.md owns the source/hash/fallback contract.
+method_adapters:
+  design: {provider: builtin}
+  diagnose: {provider: builtin}
+  review: {provider: builtin}
+# Example replacement for one entry (never resolve a mutable latest version):
+# design:
+#   provider: skill
+#   entrypoint: .agents/skills/example/SKILL.md
+#   origin: owner/repository
+#   revision: <fixed Git SHA or released version>
+#   resources:
+#     - path: .agents/skills/example/SKILL.md
+#       sha256: <64 lowercase hex characters for exact local bytes>
+#   fallback: block # block | builtin; block when omitted
+# Direct mature Skills run inside an existing implementation, test,
+# simplification, or observation owner. The shared
+# templates/skill-execution.md contract owns scope, resource digests, fallback,
+# and the result block. These bindings use immutable upstream commits. The
+# resources are shipped inside the Delivery extension and are available after
+# clean installation.
+skill_routes:
+  implement:
+    provider: skill
+    entrypoint: .specify/extensions/delivery/templates/skill-resources/tdd/SKILL.md
+    origin: mattpocock/skills
+    revision: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
+    resources:
+      - path: .specify/extensions/delivery/templates/skill-resources/tdd/SKILL.md
+        sha256: 5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0
+      - path: .specify/extensions/delivery/templates/skill-resources/tdd/tests.md
+        sha256: 859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
+      - path: .specify/extensions/delivery/templates/skill-resources/tdd/mocking.md
+        sha256: 3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
+      - path: .specify/extensions/delivery/templates/skill-resources/tdd/LICENSE
+        sha256: 0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+    fallback: block
+  test:
+    provider: skill
+    entrypoint: .specify/extensions/delivery/templates/skill-resources/writing-good-tests/writing-good-tests.md
+    origin: obra/superpowers
+    revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+    resources:
+      - path: .specify/extensions/delivery/templates/skill-resources/writing-good-tests/writing-good-tests.md
+        sha256: 51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1
+      - path: .specify/extensions/delivery/templates/skill-resources/writing-good-tests/LICENSE
+        sha256: a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+    fallback: block
+  simplify:
+    provider: skill
+    entrypoint: .specify/extensions/delivery/templates/skill-resources/code-simplifier/SKILL.md
+    origin: getsentry/skills
+    revision: a582c51ee29d0f35e6ac321340796f77d43da733
+    resources:
+      - path: .specify/extensions/delivery/templates/skill-resources/code-simplifier/SKILL.md
+        sha256: ad4ce00d2759e0773bee88f267f4ae0f52684979d7fbceb14dffd5efefbce141
+      - path: .specify/extensions/delivery/templates/skill-resources/code-simplifier/LICENSE
+        sha256: 96e78a9ce85795b117c8929887bdb78f88bf23f7b85a31f0872cde4dff7e92cd
+    fallback: block
+  observe:
+    provider: skill
+    entrypoint: .specify/extensions/delivery/templates/skill-resources/playwright-cli/SKILL.md
+    origin: microsoft/playwright
+    revision: 2bd93655b4dbc01b2688bad2ade512482234f3f3
+    resources:
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/SKILL.md
+        sha256: 5496dc89594cae778ee7b06d96a7ad494419e1d6a7cbead885737da4840f683b
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/element-attributes.md
+        sha256: bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/playwright-tests.md
+        sha256: c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/pr-attachments.md
+        sha256: 24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/request-mocking.md
+        sha256: 659d700e0bdf3aab40ae6cdfc2fc79448e442d60314594b68ebc2e80deb3a16c
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/running-code.md
+        sha256: eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/session-management.md
+        sha256: 227cb426f0f8aa4421917140dcb7631a621b15181584a38cf5b11ababf895b9e
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/storage-state.md
+        sha256: 71e90f774b5a7d61367f2336940f30be7c5693d43197b63d1154634b99ae5045
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/test-generation.md
+        sha256: b9c5dda349a469b9abf9f10f3787135e6521f433f5743de399a164e14e76f7ce
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/tracing.md
+        sha256: 4e397e16e6bd92d8696cb815c4ee6dc4ce0be1da9e760e261a9c30b44c7857c7
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/references/video-recording.md
+        sha256: 3d20658567df37fdb35139a8a855e3d5595247aa5888daadd8635a1f56fcf5cd
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/LICENSE
+        sha256: 45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb
+      - path: .specify/extensions/delivery/templates/skill-resources/playwright-cli/NOTICE
+        sha256: 6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d
+    fallback: block
+# Delivery slicing/publication request: off | single | auto | stacked | integration.
+# `off` preserves the legacy one-internal-slice/one-PR path. `single` permits
+# multiple risk-based internal review slices on the ordinary Ralph branch but
+# plans one eventual PR. `auto` resolves the internal boundaries and publication
+# grouping from verified classification/policy evidence before execution;
+# `stacked` and `integration` request their corresponding publication topology
+# and still require the slice gate. The approved slices.md records the resolved
+# execution mode, publication mode, and slice-to-publication-group mapping.
+pr_slicing: auto
+# Review-size heuristics, not hard proof. Generated, lock, and vendor files are
+# excluded. Exceeding a budget requires an explicit accepted reason.
+slice_warn_files: 20
+slice_warn_lines: 400
+slice_requires_approval: true
+# github-native | ghstack | graphite | manual. `manual` is the fallback when the
+# host does not support stacked PRs; it still uses ordered branches and rebases.
+stack_provider: github-native
+merge_policy:
+  slice: squash          # squash | rebase | merge
+  final: merge-commit    # integration -> target; never squash
+  sync: merge            # target -> integration; never rebase a shared branch
+  use_queue: true
+  delete_branch: true
+  freeze_before_final: true
+# Use the project's local code graph when `.codegraph/` exists. `off` skips the
+# context step; it never blocks delivery.
+code_context: auto
+# Optional project-relative or absolute path. Leave null to use the
+# repository's .github PR template, then this extension's
+# templates/pull-request.md, then the section contract in
+# speckit.delivery.handoff.
+pull_request_template: null
+# When true, Delivery Init may copy the packaged fallback template to
+# .github/pull_request_template.md, but only when the project has no existing
+# template and the user explicitly approves. This static template affects the
+# GitHub UI; dynamic per-change bodies still come from
+# speckit.delivery.handoff.
+install_pull_request_template: false

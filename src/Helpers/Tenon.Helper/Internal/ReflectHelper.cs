@@ -75,7 +75,7 @@ public static class ReflectHelper
         {
             var attrs = item.GetCustomAttributes(typeof(DisplayNameAttribute), false);
             var attrName = attrs.Length == 0 ? item.Name : ((DisplayNameAttribute)attrs[0]).DisplayName;
-            var attrValue = item.GetValue(model, new object[] { });
+            var attrValue = item.GetValue(model, System.Array.Empty<object>());
             dict.Add(attrName, attrValue);
         }
 
@@ -100,7 +100,7 @@ public static class ReflectHelper
     public static IEnumerable<T> CreateInterfaceTypeInstances<T>(Assembly? assembly = null) where T : class
     {
         var interfaceType = typeof(T);
-        if (!interfaceType.IsInterface) 
+        if (!interfaceType.IsInterface)
             throw new NotSupportedException(nameof(interfaceType));
         if (assembly == null)
             assembly = Assembly.GetCallingAssembly();

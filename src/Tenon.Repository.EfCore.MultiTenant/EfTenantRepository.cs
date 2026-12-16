@@ -106,7 +106,7 @@ public class EfTenantRepository<TEntity> : EfRepository<TEntity>, ITenantReposit
     {
         using (ChangeTenant(tenantId))
         {
-            return await GetAllAsync();
+            return await GetAllAsync(token);
         }
     }
 
@@ -115,7 +115,7 @@ public class EfTenantRepository<TEntity> : EfRepository<TEntity>, ITenantReposit
     /// </summary>
     public async Task<IEnumerable<TEntity>> GetAllForCurrentTenantAsync(CancellationToken token = default)
     {
-        return await GetAllAsync();
+        return await GetAllAsync(token);
     }
 
     /// <summary>

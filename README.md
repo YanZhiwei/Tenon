@@ -250,7 +250,11 @@ Tenon/
 └── .github/workflows/      # CI 构建与 NuGet 发布
 ```
 
-分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)。
+分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)；文档规则与索引见
+[文档规则](docs/README.md)，模块职责见 [仓库地图](docs/architecture/repository-map.md)，
+质量入口见 [质量门](docs/development/quality-gates.md)，C# 约定见
+[C# 与 .NET 约定](docs/development/csharp-conventions.md)，长期决策见
+[架构决策](docs/decisions/README.md)。
 
 ## 示例项目
 
@@ -270,7 +274,7 @@ Tenon/
 
 ## 构建与发布
 
-- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore` 与 `build`。
+- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore`、`build`、`test` 与格式/代码样式/analyzer 校验。
 - **NuGet**：手动触发 [Publish](.github/workflows/nuget_publish.yml) 工作流，以 Release 配置打包并发布（自动排除 samples 与 tests）。
 - **版本**：由 `src/version.props` 统一管理，当前为 `0.0.1-alpha`，API 可能调整；包元数据见 `src/nuget.props`。
 

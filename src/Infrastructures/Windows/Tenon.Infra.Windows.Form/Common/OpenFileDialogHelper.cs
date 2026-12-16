@@ -65,7 +65,7 @@ namespace Tenon.Infra.Windows.Form.Common
             };
             if (openFileDialog.ShowDialog() == DialogResult.OK)
                 return openFileDialog.FileNames;
-            return new[] {string.Empty};
+            return new[] { string.Empty };
         }
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace Tenon.Infra.Windows.Form.Common
             openFileDialog.Multiselect = true;
             if (openFileDialog.ShowDialog() == DialogResult.OK)
                 return openFileDialog.FileNames;
-            return new[] {string.Empty};
+            return new[] { string.Empty };
         }
 
         #endregion Methods

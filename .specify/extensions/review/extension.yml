@@ -1,0 +1,27 @@
+schema_version: "1.0"
+
+extension:
+  id: review
+  name: Delivery Code Review
+  version: "0.10.1"
+  description: "Read-only six-dimensional task and final review with focused reviewer context, design-deviation analysis, and snapshot-bound findings."
+  category: code
+  effect: read-only
+  author: Yan Zhiwei
+  repository: https://github.com/YanZhiwei/speckit-delivery
+  homepage: https://github.com/YanZhiwei/speckit-delivery/tree/main/extensions/review
+  license: MIT
+
+requires:
+  speckit_version: ">=0.16.4"
+
+provides:
+  commands:
+    - name: speckit.review.standards
+      file: commands/speckit.review.standards.md
+      description: "Review a task or batch diff against project standards and return a closure verdict."
+    - name: speckit.review.run
+      file: commands/speckit.review.run.md
+      description: "Return six-dimensional, snapshot-bound task or final findings with explicit independence and coverage."
+
+tags: ["review", "quality", "spec", "standards"]

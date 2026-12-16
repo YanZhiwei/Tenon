@@ -29,4 +29,4 @@ public class UserRegistrationRequest
     /// 年龄
     /// </summary>
     public int Age { get; set; }
-} 
+}

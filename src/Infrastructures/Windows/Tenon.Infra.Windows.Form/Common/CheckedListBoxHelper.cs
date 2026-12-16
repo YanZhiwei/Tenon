@@ -19,7 +19,7 @@ public static class CheckedListBoxHelper
         var checkedItemList = new List<T>();
         for (var i = 0; i < checkedListBox.CheckedItems.Count; i++)
         {
-            var item = (T) checkedListBox.Items[i];
+            var item = (T)checkedListBox.Items[i];
             checkedItemList.Add(item);
         }
 

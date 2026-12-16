@@ -1,0 +1,21 @@
+enabled: false
+source_roots: [docs]
+generated_roots: []
+manifest: null
+sync_command: null
+verify_command: null
+source_is_authoritative: true
+# Package README contract: auto | required | off.
+package_readme: required
+# Optional package roots; empty means detect package manifests from the diff.
+package_roots: []
+# Project README contract: auto | required | off.
+project_readme: required
+# Project entry READMEs that stay an index of links.
+readme_paths: [README.md, README.en.md]
+# Optional line budget; when exceeded, detail moves to readme_docs_root first.
+readme_max_lines: null
+# Optional ordered level-2 section list; empty means no fixed section contract.
+readme_sections: []
+# Directory that owns extracted detail; new pages are registered in the README.
+readme_docs_root: docs

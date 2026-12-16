@@ -1,5 +1,5 @@
 ﻿using System;
-using WinForms=System.Windows.Forms;
+using WinForms = System.Windows.Forms;
 
 namespace Tenon.Infra.Windows.Form.Common
 {

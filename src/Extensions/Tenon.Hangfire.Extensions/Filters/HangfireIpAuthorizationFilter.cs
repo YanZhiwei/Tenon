@@ -127,7 +127,7 @@ public class HangfireIpAuthorizationFilter : IDashboardAuthorizationFilter
             }
             else if (prefixLength > 0)
             {
-                mask[i] = (byte) (0xFF << (8 - prefixLength));
+                mask[i] = (byte)(0xFF << (8 - prefixLength));
                 prefixLength = 0;
             }
             else

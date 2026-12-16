@@ -17,4 +17,4 @@ public class FileSizeValidator : IFileValidator
             ? FileValidationResult.Success()
             : FileValidationResult.FileTooLarge(_maxFileSize);
     }
-} 
+}

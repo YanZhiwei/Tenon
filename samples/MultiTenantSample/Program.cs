@@ -49,7 +49,7 @@ if (app.Environment.IsDevelopment())
     // 添加 Swagger 中间件
     app.UseSwagger();
     app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "MultiTenant Sample API v1"));
-    
+
     // 初始化数据库
     using (var scope = app.Services.CreateScope())
     {
@@ -70,7 +70,7 @@ var summaries = new[]
 
 app.MapGet("/weatherforecast", () =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
+    var forecast = Enumerable.Range(1, 5).Select(index =>
         new WeatherForecast
         (
             DateOnly.FromDateTime(DateTime.Now.AddDays(index)),

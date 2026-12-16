@@ -24,4 +24,4 @@ public class JwtOptions
     ///     过期时间（分钟）
     /// </summary>
     public int ExpirationMinutes { get; set; } = 60;
-} 
+}

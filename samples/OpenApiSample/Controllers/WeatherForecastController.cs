@@ -164,4 +164,4 @@ public class WeatherStats
     /// 最后更新时间
     /// </summary>
     public DateTime LastUpdated { get; set; }
-} 
+}

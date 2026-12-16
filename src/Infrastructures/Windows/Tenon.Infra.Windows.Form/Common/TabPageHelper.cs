@@ -17,7 +17,7 @@ namespace Tenon.Infra.Windows.Form.Common
         /// <param name="enable">if set to <c>true</c> [enable].</param>
         public static void SetEnabled(this TabPage tabpage, bool enable)
         {
-            ((Control) tabpage).Enabled = false;
+            ((Control)tabpage).Enabled = false;
         }
 
         #endregion Methods

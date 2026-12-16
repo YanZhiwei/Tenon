@@ -23,10 +23,10 @@ public static class RepositoryExtensions
         {
             return filterableTenant.DisableTenantFilter();
         }
-        
+
         return new DisposeAction(() => { });
     }
-    
+
     /// <summary>
     /// 切换租户
     /// </summary>
@@ -41,10 +41,10 @@ public static class RepositoryExtensions
         {
             return filterableTenant.ChangeTenant(tenantId);
         }
-        
+
         return new DisposeAction(() => { });
     }
-    
+
     /// <summary>
     /// 获取当前租户下满足条件的实体列表，并包含导航属性
     /// </summary>
@@ -64,16 +64,16 @@ public static class RepositoryExtensions
         // 获取基础查询
         var baseQuery = await repository.GetListForCurrentTenantAsync(whereExpression ?? (e => true), token);
         var query = baseQuery.AsQueryable();
-        
+
         // 应用包含导航属性的函数
         if (include != null)
         {
             query = include(query);
         }
-        
+
         return query.ToList();
     }
-    
+
     /// <summary>
     /// 获取当前租户下满足条件的实体，并包含导航属性
     /// </summary>
@@ -93,16 +93,16 @@ public static class RepositoryExtensions
         // 获取基础查询
         var entities = await repository.GetListForCurrentTenantAsync(whereExpression, token);
         var query = entities.AsQueryable();
-        
+
         // 应用包含导航属性的函数
         if (include != null)
         {
             query = include(query);
         }
-        
+
         return query.FirstOrDefault();
     }
-    
+
     /// <summary>
     /// 为当前租户插入实体
     /// </summary>
@@ -119,12 +119,12 @@ public static class RepositoryExtensions
     {
         // 设置当前租户ID
         entity.TenantId = repository.CurrentTenantId;
-        
+
         // 插入实体
         await repository.InsertAsync(entity, token);
         return entity;
     }
-    
+
     /// <summary>
     /// 为当前租户更新实体
     /// </summary>
@@ -141,12 +141,12 @@ public static class RepositoryExtensions
     {
         // 确保租户ID正确
         entity.TenantId = repository.CurrentTenantId;
-        
+
         // 更新实体
         await repository.UpdateAsync(entity, token);
         return entity;
     }
-    
+
     /// <summary>
     /// 删除实体
     /// </summary>

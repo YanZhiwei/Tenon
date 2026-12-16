@@ -18,7 +18,7 @@ public class OrderService
     private readonly ITenantRepository<Order, long, long> _orderRepository;
     private readonly ITenantRepository<OrderItem, long, long> _orderItemRepository;
     private readonly ITenantRepository<Product, long, long> _productRepository;
-    
+
     /// <summary>
     /// 构造函数
     /// </summary>
@@ -34,7 +34,7 @@ public class OrderService
         _orderItemRepository = orderItemRepository;
         _productRepository = productRepository;
     }
-    
+
     /// <summary>
     /// 获取当前租户的所有订单
     /// </summary>
@@ -42,10 +42,10 @@ public class OrderService
     public async Task<List<OrderDto>> GetOrdersForCurrentTenantAsync()
     {
         var orders = await _orderRepository.GetListForCurrentTenantAsync(
-            null, 
+            null,
             query => query.Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product));
-                
+
         return orders.Select(o => new OrderDto
         {
             Id = o.Id,
@@ -65,7 +65,7 @@ public class OrderService
             }).ToList()
         }).ToList();
     }
-    
+
     /// <summary>
     /// 获取当前租户的订单详情
     /// </summary>
@@ -77,12 +77,12 @@ public class OrderService
             o => o.Id == id,
             query => query.Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product));
-                
+
         if (order == null)
         {
             return null;
         }
-        
+
         return new OrderDto
         {
             Id = order.Id,
@@ -102,7 +102,7 @@ public class OrderService
             }).ToList()
         };
     }
-    
+
     /// <summary>
     /// 创建订单
     /// </summary>
@@ -120,9 +120,9 @@ public class OrderService
             CreatedBy = 1, // 默认用户ID
             CreatedAt = DateTimeOffset.Now
         };
-        
+
         await _orderRepository.InsertForCurrentTenantAsync(order);
-        
+
         // 添加订单项
         decimal totalAmount = 0;
         foreach (var item in createOrderDto.Items)
@@ -132,7 +132,7 @@ public class OrderService
             {
                 continue;
             }
-            
+
             var orderItem = new OrderItem
             {
                 OrderId = order.Id,
@@ -140,19 +140,19 @@ public class OrderService
                 Quantity = item.Quantity,
                 UnitPrice = product.Price
             };
-            
+
             await _orderItemRepository.InsertForCurrentTenantAsync(orderItem);
-            
+
             totalAmount += orderItem.Subtotal;
         }
-        
+
         // 更新订单总金额
         order.TotalAmount = totalAmount;
         await _orderRepository.UpdateForCurrentTenantAsync(order);
-        
+
         return order.Id;
     }
-    
+
     /// <summary>
     /// 更新订单状态
     /// </summary>
@@ -166,13 +166,13 @@ public class OrderService
         {
             return false;
         }
-        
+
         order.Status = status;
         await _orderRepository.UpdateForCurrentTenantAsync(order);
-        
+
         return true;
     }
-    
+
     /// <summary>
     /// 删除订单
     /// </summary>
@@ -185,17 +185,17 @@ public class OrderService
         {
             return false;
         }
-        
+
         // 删除订单项
         var orderItems = await _orderItemRepository.GetListForCurrentTenantAsync(oi => oi.OrderId == id);
         foreach (var item in orderItems)
         {
             await _orderItemRepository.RemoveAsync(item);
         }
-        
+
         // 删除订单
         await _orderRepository.RemoveAsync(order);
-        
+
         return true;
     }
 }

@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "bug": {
+      "version": "1.0.2",
+      "source": "local",
+      "manifest_hash": "sha256:00ec851a8e57713e9d65401e4c7fa5b4fa4a689decacb0b654ba5411c653b647",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.bug.assess",
+          "speckit.bug.fix",
+          "speckit.bug.test"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:14:56.191360+00:00"
+    },
+    "delivery": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:9deb1aff186753adf2fbb526879a3f7e38c3266f2c211c9dd2bccf5330893949",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.delivery.route",
+          "sd",
+          "speckit.delivery.explore",
+          "speckit.delivery.method",
+          "speckit.delivery.skill",
+          "speckit.delivery.slice",
+          "speckit.delivery.review-fix",
+          "speckit.delivery.init",
+          "speckit.delivery.handoff",
+          "speckit.delivery.close",
+          "speckit.delivery.lightweight",
+          "speckit.delivery.doctor",
+          "speckit.delivery.context",
+          "speckit.delivery.hook-explore",
+          "speckit.delivery.hook-bind-feature",
+          "speckit.delivery.hook-plan-context",
+          "speckit.delivery.hook-propose",
+          "speckit.delivery.hook-slice",
+          "speckit.delivery.hook-brief",
+          "speckit.delivery.hook-simplify",
+          "speckit.delivery.hook-bind-assessment"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:14:58.756936+00:00"
+    },
+    "decision": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:02d74965a1a71c6df6845ae2b0e65204978e87c6973259cdea929f79cdcc8764",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.decision.context",
+          "speckit.decision.propose",
+          "speckit.decision.finalize",
+          "speckit.decision.check"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:00.380729+00:00"
+    },
+    "ralph": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:1092a566612eb9972fe9ba4cc662ba513e301f344f07d2dce4b00d43fb271b97",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.ralph.run"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:01.442095+00:00"
+    },
+    "review": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:74b07fbae2d159f4c6501414706e36871a7ef7f0650aa2c5c14c9494215dc9f9",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.review.standards",
+          "speckit.review.run"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:02.955335+00:00"
+    },
+    "simplify": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:0708034ceff4ff3e6046a71f33dee7906f060a959c7551d82b996d85fca40ab5",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.simplify.scan",
+          "speckit.simplify.verify"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:04.070088+00:00"
+    },
+    "evidence": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:62f3a02141413b7b6006b5e1ff0bea0ae1d4359685e3420c3f6bb35dd93d8f18",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.evidence.collect"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:05.124917+00:00"
+    },
+    "quality": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:684f2cc11079fedbd97bba4442e42b4a9950d9cc6213a734572541341a2babbd",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.quality.brief",
+          "speckit.quality.check"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:06.271780+00:00"
+    },
+    "docs-sync": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:abeafe0cf9a28eb953fd0d61a990f33737448412c3e6523afbbd2c2173e75564",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.docs-sync.run",
+          "speckit.docs-sync.package-readme"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:15:07.815305+00:00"
+    },
+    "diagram": {
+      "version": "0.10.1",
+      "source": {
+        "kind": "catalog",
+        "catalog": "speckit-delivery"
+      },
+      "manifest_hash": "sha256:fcf592d78d61492d37778b8424a8daa03ff6dad2829d68c54cd97bdd00eaea45",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "opencode": [
+          "speckit.diagram.render"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-16T10:32:35.344426+00:00"
+    }
+  }
+}

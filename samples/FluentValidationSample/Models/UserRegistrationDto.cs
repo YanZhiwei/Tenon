@@ -24,4 +24,4 @@ public class UserRegistrationResultDto
     /// 注册时间
     /// </summary>
     public DateTime RegisterTime { get; set; }
-} 
+}

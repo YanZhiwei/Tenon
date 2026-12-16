@@ -25,9 +25,9 @@ public static class FluentValidationExtension
 
         foreach (var error in errors)
         {
-            if (errorDictionary.ContainsKey(error.PropertyName))
+            if (errorDictionary.TryGetValue(error.PropertyName, out var existingErrors))
             {
-                errorDictionary[error.PropertyName] = errorDictionary[error.PropertyName].Append(error.ErrorMessage).ToArray();
+                errorDictionary[error.PropertyName] = existingErrors.Append(error.ErrorMessage).ToArray();
             }
             else
             {
