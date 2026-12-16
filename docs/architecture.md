@@ -194,6 +194,11 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 
 ## 9. 延伸阅读
 
-- [README](../README.md) — 能力清单、快速开始与用法示例
+- [README](../README.md) / [README.en.md](../README.en.md) — 能力清单、快速开始与用法示例
+- [文档规则](README.md) — 文档布局、入口、维护与验证规则
+- [仓库地图](architecture/repository-map.md) — 当前模块职责、边界、阅读路径与已知缺口
+- [质量门](development/quality-gates.md) — 本地构建/测试命令、质量规则拥有者与限制
+- [C# 与 .NET 约定](development/csharp-conventions.md) — 类型、注册模式、并发、数据与测试约定
+- [架构决策](decisions/README.md) — ADR 索引、状态与记录规则（当前暂无 ADR）
 - [OpenSpec 规格](../openspec/specs/) — 仓储契约、多租户过滤、局部更新等行为规格
 - [变更归档](../openspec/changes/archive/) — 历次重构的提案、设计与取舍记录

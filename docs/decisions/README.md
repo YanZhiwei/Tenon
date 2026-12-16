@@ -5,8 +5,8 @@
 
 ## 当前索引
 
-当前没有 ADR。现有架构取舍说明位于 `docs/architecture.md`；需要固化为长期决策时，
-按下列规则新增记录并登记索引。
+当前没有 ADR。既有架构设计与取舍记录在 `docs/architecture.md`；需要固化为长期决定
+时，按下列规则新增记录并登记索引。
 
 ## 记录规则
 
@@ -20,11 +20,11 @@
 - 替代已有决定时创建新 ADR 并记录 `Supersedes`/`Superseded by` 关系，同时更新
   旧记录的状态和本索引；保留旧记录及历史链接，不重用编号。
 - 新增、接受、替代、废弃或重命名 ADR 时，在同一改动中更新索引、状态、链接以及
-  相关架构和开发文档，不留下悬空引用。
-- `docs/decisions/` 是 Decision 扩展的 ADR 根。项目采用其他目录时，同时更新
-  本索引、Delivery、Decision 和适用的 Quality/Docs Sync 配置，不保留两套路径契约。
-- 状态值、大小写和识别格式以项目 `decision-config.yml` 的 `accepted_statuses`
-  （当前为 `accepted`）和 `proposed_statuses`（当前为 `proposed`）为准，并在记录
-  正文使用一致的小写格式。
-- 具体交付与审批流程见 `docs/development/quality-gates.md` 与已安装 Delivery 契约；
-  本文件不复制任务队列、运行状态或单次交付流水账。
+  相关架构和开发文档，不留悬空引用。
+- `docs/decisions/` 是 Decision 扩展的 ADR 根；若更改目录，同时更新本索引、Delivery、
+  Decision 和适用的 Quality/Docs Sync 配置，不保留两套路径契约。
+- 状态值、大小写和识别格式以 `.specify/extensions/decision/decision-config.yml` 的
+  `accepted_statuses`（`accepted`）和 `proposed_statuses`（`proposed`）为准，正文使用
+  一致的小写格式。
+- 交付与审批流程见 `docs/development/quality-gates.md` 与已安装 Delivery 契约；本文件
+  不复制任务队列、运行状态或单次交付流水账。
