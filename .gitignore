@@ -368,7 +368,6 @@ src/.vs/Tenon/v17/.suo
 .codex/
 .cursor/
 .claude/
-.opencode/
 .codegraph/
 # BEGIN Spec Kit Delivery
 /.specify/workflows/runs/
