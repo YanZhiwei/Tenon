@@ -39,6 +39,25 @@ an unavailable tool or remote observation visible and cannot be promoted to
 `ready`. Standalone checks are read-only, do not create a run, and do not
 silently repair configuration.
 
+Read `.specify/extensions/delivery/templates/project-sync.md` for the shared
+rule-ownership, Harness and verification criteria, but perform inspection only.
+Never dispatch Sync or its apply/approval sequence from Doctor. Verify the
+installed `speckit.delivery.sync` command and shared contract are present.
+An older installation missing them is stale, not silently repaired.
+
+Check important governance claims against actual manifests, solution/workspace
+membership and source/test entries. Report conflicting rule owners, stale facts,
+host-instruction divergence, shared entry ignore conflicts, and local/Quality/CI
+coverage mismatches with concrete source paths. Use the shared contract rather
+than inventing another ownership policy. Accepted non-blocking gaps stay visible;
+missing applicable binding rules or required mechanisms block.
+
+Verify active-host command discovery and required execution capabilities
+separately. A missing CLI on PATH does not by itself prove native commands are
+unusable, and readable command files do not prove invocation. Required unavailable
+execution remains `unverified`; unused optional direct dispatch or remote
+capabilities are explicit limitations, not unconditional setup blockers.
+
 The canonical run artifacts remain at the run root, including
 `exploration.md`, `slices.md`, `decision-context.md`, `code-context.md`,
 `simplifications.md`, and `evidence.md`. Per-run operational state and command
@@ -129,7 +148,15 @@ Verify Docs Sync ships `speckit.docs-sync.run`,
 `.specify/extensions/docs-sync/templates/package-readme.md`, and that
 all three lane workflows place `package-readme` after the final code-affecting
 step and before `review-loop`. A workflow without it is stale for package
-changes. Verify the project-docs baselines
+changes. Verify the shared `.specify/extensions/docs-sync/templates/readme-contract.md`,
+English `.specify/extensions/docs-sync/templates/readme.md` and Chinese
+`.specify/extensions/docs-sync/templates/readme.zh-CN.md` forms.
+Package/project profiles must reference that owner. Check README reader coverage
+and adopted bilingual facts separately from `README_STRUCTURE`; structural pass
+alone cannot establish content completeness. Honor project/package policies
+independently and preserve scope; do not start a full inventory or repairs here.
+
+Verify the project-docs baselines
 `.specify/extensions/docs-sync/templates/project-docs/README.md` and
 `.specify/extensions/docs-sync/templates/project-docs/decisions/README.md` are
 installed. Check `package_readme` and `project_readme` are `auto`, `required`,
@@ -236,7 +263,13 @@ each required command is executable as written, and every listed rule has an
 owner and credible mechanism. Mechanical rules belong to Quality; semantic
 rules such as DRY, ownership, and architecture must name Standards Review,
 Simplify, or ADR as their owner. A rule with no mechanism is a governance gap,
-not a passing rule.
+not a passing rule. Verify the installed
+`.specify/extensions/quality/scripts/quality_profile.py validate` helper and
+use `plan` for the intended changed paths when a scope is available. A plan
+must show only the matching profiles and must block unprofiled paths when
+`unprofiled_changed_paths: block` is configured. Existing Hooks remain optional;
+their presence is not execution evidence and their absence is not a blocker
+unless the project explicitly adopted them as a required check.
 
 Validate `requirement_test_gate` when present in
 `.specify/extensions/delivery/delivery-config.yml`. Accept only `mode:
@@ -274,8 +307,25 @@ paths, workspace records, the configured ADR roots, and `evidence.md`. For
 existing projects accept compatible project-owned rules, including the
 runtime's local fallback for coordinator bookkeeping. Report exact paths when
 the ignore rules conflict with the configured policy or hide a required shared
-artifact. Direct setup blockers to `speckit.delivery.init` and keep Doctor
-read-only.
+artifact. Use repeated `--shared-path <exact existing project-relative file>`
+arguments to check required shared host entries and governing documents under
+the shared project-sync contract. Trackability does not imply a committed
+clean-clone entry. Direct missing foundations to `speckit.delivery.init`,
+existing governance/Harness drift to `speckit.delivery.sync`, and stale
+components to the controlled installer update. Keep Doctor read-only.
+
+Use the shared documentation applicability and gate coverage inventory to check
+reachable testing-policy/Harness owners and required mechanisms. Verify Docs
+Sync's packaged `.specify/extensions/delivery/templates/project-docs/development/testing-policy.md` and
+`.specify/extensions/delivery/templates/project-docs/development/harness.md` baselines are installed. When
+the project has real user-facing entries, also use the conditional
+`.specify/extensions/delivery/templates/project-docs/development/verification-map.md` baseline to check the
+adopted scenario owner and its executable or driveable evidence path. Existing
+equivalent owners and approved custom paths remain valid; missing an unadopted
+default filename is not a blocker. Missing adopted required policy, unavailable
+existing required checks, or unverified required execution remains blocked.
+Separate proposed future architecture/API/security/host controls from current
+obligations; do not add tools or lower required checks.
 
 For the known target area, follow architecture-policy references from agent
 instructions, Constitution, active ADRs, Delivery context, Quality policy sources,
@@ -317,6 +367,10 @@ WORKFLOWS:
 - <workflow>: ready | stale | missing — <evidence>
 POLICY_COVERAGE:
 - <rule/profile>: covered | gap — <owner and mechanism>
+HARNESS:
+- instruction owners: consistent | conflict | unverified — <actual host discovery and source paths>
+- shared entries: tracked | reproducible | blocked | unverified — <Git/clean-project evidence>
+- local/Quality/CI: aligned | gap | unverified — <coverage, environment differences and accepted limitations>
 SLICE_POLICY:
 - mode: <off|single|auto|stacked|integration>; provider: <verified|manual|missing>
 - gate: <present|missing>; merge: <slice/final/sync>

@@ -2,7 +2,7 @@ schema_version: "1.0"
 workflow:
   id: "feature-delivery"
   name: "Spec Kit Feature Delivery"
-  version: "0.10.1"
+  version: "0.10.3"
   author: "Yan Zhiwei"
   description: "Evidence-first Feature delivery with bounded research, role-aware context and cooperation planning, approved slices, guarded execution, review, and handoff."
 

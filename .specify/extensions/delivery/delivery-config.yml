@@ -11,6 +11,8 @@ context_files:
   - docs/architecture.md
   - docs/architecture/repository-map.md
   - docs/development/quality-gates.md
+  - docs/development/testing-policy.md
+  - docs/development/harness.md
   - docs/development/csharp-conventions.md
 adr_directories: [docs/decisions]
 # Both bounds must be integers from 1 through 3. Malformed/out-of-range values
@@ -166,4 +168,4 @@ pull_request_template: null
 # template and the user explicitly approves. This static template affects the
 # GitHub UI; dynamic per-change bodies still come from
 # speckit.delivery.handoff.
-install_pull_request_template: false
+install_pull_request_template: true

@@ -17,6 +17,8 @@ Invoke commands through the active host, not as shell executables:
 - `speckit.delivery.init`: review and initialize agent instructions, the
   Constitution, documentation rules and Docs Sync settings, shared Git rules,
   and project Quality Profiles from the packaged governance baselines.
+- `speckit.delivery.sync`: reconcile existing SDD governance, active-host
+  instructions/entries, and local/Quality/CI coverage against verified facts.
 - `speckit.delivery.doctor`: run a standalone project readiness check, separating
   installed, configured, and executable evidence, then detect missing or stale
   components, profiles, and rule owners.
@@ -29,6 +31,8 @@ Invoke commands through the active host, not as shell executables:
 - `speckit.delivery.lightweight`: perform a bounded mechanical change.
 - `speckit.delivery.review-fix`: coordinate one verified, lane-owned repair pass.
 - `speckit.delivery.handoff`: render an evidence-backed PR body locally.
+- `speckit.delivery.pr-status`: read the current GitHub PR head, checks, review
+  threads, merge state, and blockers without mutating remote state.
 - `speckit.delivery.close`: record the actual PR outcome and retire abandoned
   run-workspace artifacts.
 
@@ -38,6 +42,43 @@ Starting with `0.4.0`, the manifest declares `sd` as an alias of
 same router source, with the same request input and Delivery ownership. Installing
 this extension directly or through the Bundle supplies the alias; refresh and
 removal manage both entries together. No facade skills need to be copied.
+
+## Project governance and Harness maintenance
+
+Init and Sync share the [project reconciliation contract](templates/project-sync.md).
+Init establishes missing foundations within one setup review; Sync preserves
+existing project choices and repairs evidenced drift. Doctor remains read-only,
+and Docs Sync retains ordinary authored/README/projection maintenance.
+
+Invoke `speckit.delivery.sync mode=check target=all` through the active host
+(`/sd sync` is the router shortcut). Check is the default and makes no changes.
+Use `mode=apply` to review and approve exact repairs; `target=sdd|harness` narrows
+the owners that may change. Results are `PROJECT_SYNC: unchanged|drift|synced|blocked`,
+with rule owners, evidence, exact changed paths, checks and deferred policy gaps.
+A narrow sync result is separate from overall project readiness.
+
+Init proposes evidence-backed testing-policy and Harness documentation, preserving
+equivalent existing owners and custom paths. Compatibility, security and recovery
+pages are conditional, not an empty default scaffold. `DOCUMENTATION_OWNERS`
+records adopted/equivalent owners and omissions; `GATE_COVERAGE` separates actual
+`required|advisory|not-applicable|proposed` obligations from execution evidence.
+Architecture/API/security/host checks use verified native mechanisms or explicit
+semantic owners. This report does not add config keys, dependencies or runtime
+gates; missing unadopted filenames and future tooling alone cannot block a repair.
+
+Run after a controlled upgrade or relevant governance, manifest, CI/tool, host
+or architecture changes, not as a fixed step after every task. Shared host entries
+are not caches; new setups propose tracking them. The installed Git policy
+helper's `check --artifact-policy <policy> --shared-path <exact existing file>`
+verifies effective ignore rules for each required shared entry/document.
+Repeated `--shared-path` arguments cover additional files. Trackability does not
+prove commitment or a clean-clone restore; those need separate evidence.
+
+Synchronization neither copies rulebooks into `AGENTS.md` nor resets configured
+policies. It does not create a Run, queue or evidence ledger. New tooling, source
+baseline fixes, component upgrades, remote settings and Git publication require
+separate authorization. Structural checks do not prove live-host execution or
+semantic review.
 
 The router owns lane transitions and approval; Explore owns investigation, not
 implementation or Bug assessment; Slice owns internal review boundaries,

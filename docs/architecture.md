@@ -172,8 +172,11 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 - **目标框架**：`net9.0`；启用 `Nullable`、`ImplicitUsings`。
 - **包元数据**：`src/common.props`、`src/nuget.props`、`src/version.props` 统一管理；Release 下生成 `snupkg` 并启用 SourceLink。
 - **CI**：向 `dev` 推送或提交 PR 时执行 restore + build + test + 格式/样式/analyzer 校验（`.github/workflows/dotnet.yml`）；NuGet 发布为手动触发。质量入口与已知限制见 [质量门](development/quality-gates.md)。
-- **测试**：当前受跟踪测试为 `test/` 下 3 个 xUnit 项目（39 个测试），优先使用内存实现与真实 DI 组合；Redis / MySQL 等外部服务集成测试尚未纳入，详见
+- **测试**：当前受跟踪测试为 `test/` 下 3 个 xUnit 项目；测试分层、选择与隔离见
+  [测试策略](development/testing-policy.md)，仓库现状与缺口见
   [仓库地图](architecture/repository-map.md#6-当前缺口)。
+- **宿主与验证**：OpenCode 命令入口、共享文件、安装恢复与验证能力见
+  [Harness 使用契约](development/harness.md)。
 - **质量门**：CI 执行 restore、build、test 与格式/样式/analyzer 校验；具体命令、工具配置与限制见
   [质量门](development/quality-gates.md)。
 - **变更流程**：较大改动先在 `openspec/` 下写提案与规格，再实现；规格同时作为行为说明。
@@ -201,6 +204,8 @@ Serilog、Hangfire、FluentValidation、Polly、Apollo、OpenAPI（Scalar）、W
 - [文档规则](README.md) — 文档布局、入口、维护与验证规则
 - [仓库地图](architecture/repository-map.md) — 当前模块职责、边界、阅读路径与已知缺口
 - [质量门](development/quality-gates.md) — 本地构建/测试命令、质量规则拥有者与限制
+- [测试策略](development/testing-policy.md) — 测试分层、发现/选择、夹具隔离与回归策略
+- [Harness 使用契约](development/harness.md) — OpenCode 入口、共享文件、安装恢复与验证能力
 - [C# 与 .NET 约定](development/csharp-conventions.md) — 类型、注册模式、并发、数据与测试约定
 - [架构决策](decisions/README.md) — ADR 索引、状态与记录规则（当前暂无 ADR）
 - [OpenSpec 规格](../openspec/specs/) — 仓储契约、多租户过滤、局部更新等行为规格

@@ -10,6 +10,8 @@
 | 当前仓库地图、模块职责、边界与缺口 | `docs/architecture/repository-map.md` |
 | 文档布局、README 规则与索引 | `docs/README.md` |
 | 实际质量命令、工具配置、CI 与限制 | `docs/development/quality-gates.md` |
+| 测试分层、发现/选择、夹具隔离与回归策略 | `docs/development/testing-policy.md` |
+| 编码宿主入口、共享文件、安装恢复与验证能力 | `docs/development/harness.md` |
 | C# 语义约定与 Tenon 编码模式 | `docs/development/csharp-conventions.md` |
 | 长期架构决策（ADR）规则与索引 | `docs/decisions/README.md` |
 

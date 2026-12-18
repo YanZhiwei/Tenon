@@ -16,7 +16,8 @@ $ARGUMENTS
 ## Operational actions
 
 The router also owns the small `/sd` control surface. An empty `/sd` or
-`/sd help` maps to `action=help`; `/sd status [run]`, `/sd resume <run>`,
+`/sd help` maps to `action=help`; `/sd sync` maps to `action=sync`;
+`/sd status [run]`, `/sd resume <run>`,
 `/sd stage-review <run> stage=specify|clarify|plan|tasks|analyze|converge`, and
 `/sd checkpoint <run> stage=initial|converge|simplify|outgoing-repair` map to the
 corresponding actions below. Use an explicit
@@ -27,6 +28,14 @@ new delivery routing. They must not start a lane implicitly:
 - `action=help` prints the selected lane commands, required durable records,
   runtime location, approval gates, and the next safe action; it does not invoke
   a model or mutate the project.
+- `action=sync mode=check|apply target=all|sdd|harness` delegates to the installed
+  `speckit.delivery.sync` project-maintenance command (default `mode=check`,
+  `target=all`). Read `.specify/extensions/delivery/templates/project-sync.md`.
+  Return its `PROJECT_SYNC` result without initializing a delivery run, lane,
+  runtime ticket, or task queue. A supplied `delivery_run` is not a binding for
+  this project-wide action. Check is read-only; apply needs its actual reviewed
+  user approval and may not install/upgrade, repair product code, or change remote
+  settings without separate authorization.
 - `action=status delivery_run=<id>` runs the installed standard-library helper
   from the project root:
   `<verified-python> .specify/extensions/delivery/scripts/delivery_runtime.py status --run <id> --json`.
@@ -126,7 +135,7 @@ new delivery routing. They must not start a lane implicitly:
   phase through `phase`; it does not assert semantic completion. `handoff` is
   accepted only after current Review and same-run Evidence pass.
 
-`action=help|status|resume|checkpoint|phase` with no explicit run is an inline
+`action=help|sync|status|resume|checkpoint|phase` with no explicit run is an inline
 response (except status listing); do not create a run or guess an active Feature.
 The runtime helper never invokes a model, edits product code/tasks, commits, or
 contacts a tracker. Read `.specify/extensions/delivery/templates/runtime.md`

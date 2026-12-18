@@ -32,6 +32,13 @@ from `.specify/extensions/quality/quality-config.yml`. Read the configured
 style and architecture policy sources relevant to those paths. Do not run the
 full test suite and do not modify source files.
 
+Use the installed
+`.specify/extensions/quality/scripts/quality_profile.py plan` helper with the
+actual target paths when available. Carry its matched profile IDs, excluded
+paths, unprofiled paths, required command strings and optional Hook candidates
+into the brief. The helper is a selector, not a language policy: never create a
+Python, TypeScript, or other default profile because a filename looks familiar.
+
 First remove paths matching `excluded_paths` in that configuration. Report them
 as excluded and do not load profiles or policies for them. Exclusion is scope
 control, never a passing quality result.

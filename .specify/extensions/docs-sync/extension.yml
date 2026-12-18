@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: docs-sync
   name: Documentation Projection Sync
-  version: "0.10.1"
+  version: "0.10.3"
   description: "Synchronize source documentation with generated projections, repair links, and keep package READMEs true to their contents."
   category: docs
   effect: read-write
