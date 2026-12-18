@@ -11,6 +11,8 @@ context_files:
   - docs/architecture.md
   - docs/architecture/repository-map.md
   - docs/development/quality-gates.md
+  - docs/development/testing-policy.md
+  - docs/development/harness.md
   - docs/development/csharp-conventions.md
 adr_directories: [docs/decisions]
 # Both bounds must be integers from 1 through 3. Malformed/out-of-range values

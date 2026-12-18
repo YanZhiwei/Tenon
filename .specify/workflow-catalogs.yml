@@ -1,6 +1,6 @@
 catalogs:
 - name: speckit-delivery
-  url: https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.10.1/catalogs/workflows.json
-  priority: 1
+  url: https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.10.3/catalogs/workflows.json
+  priority: 2
   install_allowed: true
   description: ''

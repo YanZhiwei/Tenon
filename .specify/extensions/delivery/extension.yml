@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: delivery
   name: Spec Kit Delivery Core
-  version: "0.10.1"
+  version: "0.10.3"
   description: "Bound delivery research, prepare role-aware context and cooperation plans, select methods, slice changes, and orchestrate evidence-backed handoff."
   category: process
   effect: read-write
@@ -39,12 +39,18 @@ provides:
     - name: speckit.delivery.init
       file: commands/speckit.delivery.init.md
       description: "Discover project governance and create a project-local delivery configuration."
+    - name: speckit.delivery.sync
+      file: commands/speckit.delivery.sync.md
+      description: "Reconcile existing SDD governance, host entries, and engineering gates with verified project facts."
     - name: speckit.delivery.handoff
       file: commands/speckit.delivery.handoff.md
       description: "Render a stable PR body from durable requirements, decisions, review, and evidence."
     - name: speckit.delivery.close
       file: commands/speckit.delivery.close.md
       description: "Record the actual PR outcome, retire abandoned working artifacts, and keep one durable delivery record."
+    - name: speckit.delivery.pr-status
+      file: commands/speckit.delivery.pr-status.md
+      description: "Read the current GitHub pull-request state, checks, review threads, and blockers without remote mutation."
     - name: speckit.delivery.lightweight
       file: commands/speckit.delivery.lightweight.md
       description: "Implement a verified small change without creating full feature artifacts."

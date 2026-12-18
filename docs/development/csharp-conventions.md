@@ -87,15 +87,16 @@
 
 ## 测试
 
-- 当前受跟踪测试位于 `test/` 下 3 个 xUnit 项目：`Tenon.Caching.InMemoryTests`、
-  `Tenon.Caching.Interceptor.CastleTests`、`Tenon.Infra.ConsulTests`，共 39 个测试；
-  不依赖真实 Redis/MySQL/Consul 服务。
-- 测试倾向真实组合：通过 `ServiceCollection` + `BuildServiceProvider` 组装 DI，
-  使用内存缓存、真实 Castle 代理和真实 `ILogger` 工厂；Mock（Moq）仅用于外部/测试
-  替身边界，不替换被测内部协作者。需要固定共享状态时按
-  `test/Tenon.Caching.InMemoryTests/TestAssemblyInfo.cs` 显式关闭并行并说明原因。
-- 新增测试覆盖成功路径以及相关的边界、错误、取消、超时和清理；零测试不算通过。
-  当前缺少 Redis/MySQL 等外部服务集成测试，新增涉及这些边界的实现时优先补充可
-  隔离运行的回归测试或如实记录未覆盖范围。
+- 测试分层、发现与选择、夹具与外部环境隔离策略由 `docs/development/testing-policy.md`
+  拥有；本文件只记录 C#/.NET 特定的测试写法。
+- 优先通过 `ServiceCollection` + `BuildServiceProvider` 组装真实依赖注入，使用内存
+  缓存、真实 Castle 接口代理与真实 `ILogger` 工厂；Moq 仅用于外部或测试替身边界，
+  不替换被测内部协作者。
+- 共享 `MemoryCache.Default` 的测试按 `test/Tenon.Caching.InMemoryTests/TestAssemblyInfo.cs`
+  显式关闭程序集并行并说明原因；新增测试需要固定共享状态时沿用显式说明，不静默依赖
+  执行顺序。
+- 新增或修改测试覆盖成功路径以及相关的边界、错误、取消、超时和清理；零测试、跳过
+  或未执行不算通过。外部服务集成测试与当前缺口按 `docs/development/testing-policy.md`
+  处理。
 - 新增能力按 `docs/architecture.md` 第 8 节：在 `openspec/` 提交提案、新增抽象与实现、
   补 `samples/` 与测试、更新双语文档；大型公共 API 变更同步 ADR。

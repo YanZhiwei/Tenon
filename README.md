@@ -252,7 +252,9 @@ Tenon/
 
 分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)；文档规则与索引见
 [文档规则](docs/README.md)，模块职责见 [仓库地图](docs/architecture/repository-map.md)，
-质量入口见 [质量门](docs/development/quality-gates.md)，C# 约定见
+质量入口与已知限制见 [质量门](docs/development/quality-gates.md)，测试分层与隔离见
+[测试策略](docs/development/testing-policy.md)，宿主入口与共享文件见
+[Harness 使用契约](docs/development/harness.md)，C# 约定见
 [C# 与 .NET 约定](docs/development/csharp-conventions.md)，长期决策见
 [架构决策](docs/decisions/README.md)。
 

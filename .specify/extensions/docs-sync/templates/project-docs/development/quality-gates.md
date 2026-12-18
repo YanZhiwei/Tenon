@@ -32,7 +32,7 @@
 | 规则类型 | 执行或审查拥有者 | 权威来源 |
 | --- | --- | --- |
 | 格式、lint、类型、复杂度、测试收集 | 项目原生工具与 CI | `[NATIVE_TOOL_CONFIGS]` |
-| 测试边界、替身与覆盖策略 | 各语言测试约定与质量检查 | `[LANGUAGE_CONVENTION_DOCS]` |
+| 测试分层、发现、选择与隔离 | 测试策略与原生 runner | `docs/development/testing-policy.md` 或已有等价文档 |
 | DRY、职责、依赖方向、公共契约 | Standards Review、Simplify 或 ADR | `docs/README.md`、`docs/architecture/`、`docs/decisions/README.md` |
 | 需求与任务验收 | Spec、Plan、Tasks 与项目验收流程 | `[FEATURE_AND_TASK_PATHS]` |
 | README 与长期文档结构 | Docs Sync 与文档结构守卫 | `docs/README.md`、`.specify/extensions/docs-sync/docs-sync-config.yml` |
@@ -46,6 +46,9 @@
   `AGENTS.md`；Spec、Plan、Tasks 与 Evidence 按项目 artifact policy 管理。
 - [INSTALLED_DELIVERY_CONFIG_AND_HOOKS]：记录实际安装的 Delivery 配置、宿主入口、
   必选与可选 Hook，以及未启用能力的限制。
+- [QUALITY_PROFILE_SELECTION]：记录各源码族的 Quality Profile、匹配路径、发现文件、
+  实际命令和 `required / advisory / not-applicable` 状态。配置存在不等于命令已执行；
+  可重用 Hook 必须由 Quality 用当前输入和配置指纹证明。
 - [SLICE_AND_REVIEW_POLICY]：记录本项目实际采用的切片、审查、修复轮次和合并能力；
   未核实的 Stack、Merge Queue 或 Feature Flag 能力保持 manual/未启用。
 
@@ -53,8 +56,37 @@
 
 - CI 工作流、触发条件、runner 和平台范围：[VERIFIED_CI_AND_RUNNERS]。
 - 依赖缓存、外部服务和权限边界：[VERIFIED_CI_DEPENDENCIES_AND_PERMISSIONS]。
+- 本地、Quality Profile、Hook 与 CI 的覆盖矩阵：
+
+  | 检查 | 权威命令或配置 | 本地 / Quality | CI / 远端强制 | 环境差异与限制 |
+  | --- | --- | --- | --- | --- |
+  | [实际检查] | [定义路径与入口] | [已配置 / 已执行 / 未执行] | [已执行 / required / 未核实] | [工作目录、工具版本、restore 源、服务或 skip] |
+
+  不在此复制机械阈值；用实际配置证明启用范围。CI 绿色不等于测试或 analyzer 已执行，
+  也不等于分支保护已设为必选。尚缺的工具、门禁和源码基线修复先列为待批准方案。
 - 当前不可在本机或 CI 执行的检查、原因和补做条件：
   [KNOWN_UNEXECUTED_OR_BLOCKED_CHECKS]。
 
 本机通过和远端 CI 通过必须分别报告；平台缺失、工具缺失、`skip`、权限不足或零测试
 不得写成通过。检查范围和证据要求变化时同步更新本文件与 Quality Profile。
+
+## 5. 门禁覆盖与采纳状态
+
+| 规则与权威来源 | 影响路径 | 原生检查或语义拥有者 | 义务 | 实际状态与证据 |
+| --- | --- | --- | --- | --- |
+| [实际规则及定义路径] | [适用路径] | [已有命令定义或 Reviewer] | required / advisory / not-applicable / proposed | executed / configured / unavailable / not-configured，附原因或原始证据 |
+
+这是规则与能力索引，不是新配置 Schema、Task 队列或逐 Run 账本。`required` 来自
+实际项目策略，`proposed` 仍待批准；配置存在不等于已执行，不适用必须有具体理由。
+新工具、规则或门禁不能通过文档同步隐式采纳，也不能把已有必需检查改为 advisory。
+
+按实际风险覆盖：基础格式/lint/类型/构建/测试；治理引用与 manifest/solution 成员；
+明确的架构依赖/循环/公开类型边界；公开 API/schema/生成物及包/锁文件兼容；
+密钥/依赖/安全分析；干净 checkout、宿主安装/恢复与负向契约测试。
+没有可信自动化机制的语义规则由 Review/ADR 等已有拥有者判断，不能虚构脚本或快照。
+不适用或未采纳的控制只说明原因与后续方案，不为所有项目安装一套通用工具。
+
+Quality 与 CI 复用项目原生脚本、manifest 或任务入口，非修改检查与修复命令分开。
+CI 的触发条件、路径过滤、矩阵与合法 skip 必须覆盖实际义务；存在必选汇总状态时，
+核对失败、缺失与不适用如何汇总，以及远端是否真的要求该状态。一个绿色 Job 不能
+代替未执行的必需检查。测试发现与有效断言见测试策略，Harness 验证层次见对应文档。

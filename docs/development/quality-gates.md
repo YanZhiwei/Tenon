@@ -17,6 +17,7 @@
 | 选定 Analyzer 规则 | `dotnet format analyzers src/Tenon.sln --verify-no-changes --no-restore --severity error` | 同上 | `src/.editorconfig` 将选定 .NET analyzer 规则设为 `error`：`CA1825`、`CA1849`、`CA1854`、`CA2016`、`CA2211`、`CA5350`、`CA5359`、`CA5364`；`dotnet build` 同样会因这些规则失败 |
 | 单元测试 | `dotnet test src/Tenon.sln --nologo -v minimal -p:RestoreSources=https://api.nuget.org/v3/index.json` | 同上；无需外部 Redis/MySQL/Consul 服务 | 3 个 xUnit 测试项目共 39 个测试，2026-12-16 本机实测全部通过：`Tenon.Caching.InMemoryTests` 6、`Tenon.Caching.Interceptor.CastleTests` 28、`Tenon.Infra.ConsulTests` 5 |
 | 文档与治理 | `python .specify/extensions/docs-sync/scripts/readme_structure.py README.md README.en.md --docs-root docs` | Python 3.11+、Git | 校验 README 标题、目录、本地链接、新增 `docs/` 页面登记；并执行 `git diff --check` |
+| 质量 Profile 校验 | 用 Spec Kit CLI 的已验证 Python 运行 `.specify/extensions/quality/scripts/quality_profile.py validate` 与 `plan --file <path>` | 已安装 Specify CLI 环境（3.11+ 且含 PyYAML） | 校验 `.specify/extensions/quality/quality-config.yml` 的 Profile、发现文件与变更路径选择；普通系统 Python 缺少 PyYAML 时报告 blocked，不得视为通过 |
 | 打包（手动） | `.github/workflows/nuget_publish.yml` 的 Release 构建/打包/推送步骤 | .NET 9 SDK、Windows runner、`NUGET_API_KEY` | 手动触发，排除 Sample/Tests；未在初始化中执行发布验证 |
 
 没有可执行入口的检查必须写为未配置、未执行或 blocked，并记录原因与拥有者；空脚本、
@@ -29,7 +30,8 @@
 | 规则类型 | 执行或审查拥有者 | 权威来源 |
 | --- | --- | --- |
 | 格式、代码样式、选定 analyzer、编译类型、测试收集 | 项目原生工具与 CI（`dotnet format`、`dotnet build`、`dotnet test`） | `src/.editorconfig`、`src/common.props`、`src/nuget.props`、`src/version.props`、各 `*.csproj`、`src/Tenon.sln` |
-| 测试边界、替身与覆盖策略 | 各语言测试约定与质量检查 | `docs/development/csharp-conventions.md`、`docs/architecture.md` |
+| 测试边界、替身与覆盖策略 | Testing Policy、测试运行器与质量检查 | `docs/development/testing-policy.md`、`docs/development/csharp-conventions.md`、`src/Tenon.sln` |
+| 宿主入口、共享文件与恢复边界 | Harness 与 Delivery | `docs/development/harness.md`、`.specify/extensions/delivery/` |
 | DRY、职责、依赖方向、公共契约 | Standards Review、Simplify 或 ADR | `docs/README.md`、`docs/architecture.md`、`docs/architecture/repository-map.md`、`docs/decisions/README.md` |
 | 需求与任务验收 | Spec、Plan、Tasks 与项目验收流程 | Spec Kit Feature 工件（`ephemeral` 本地管理） |
 | README 与长期文档结构 | Docs Sync 与文档结构守卫 | `docs/README.md`、`.specify/extensions/docs-sync/docs-sync-config.yml` |
@@ -41,10 +43,11 @@
 
 - Feature、Bugfix、Lightweight 的路线选择、计划与审批遵守 Constitution 和 `AGENTS.md`；
   Spec、Plan、Tasks 与 Evidence 按 `ephemeral` artifact policy 管理。
-- 已安装 Bundle `speckit-delivery v0.10.1`：Delivery、Decision、Ralph、Review、Simplify、
+- 已安装 Bundle `speckit-delivery v0.10.3`：Delivery、Decision、Ralph、Review、Simplify、
   Evidence、Quality、Docs Sync、Diagram 扩展与 Feature/Bugfix/Lightweight 三个 Delivery
   Workflow（另有核心 Full SDD Cycle workflow）；OpenCode 入口为 `/sd` 与完整
-  `/speckit.delivery.route`，命令目录位于 `.opencode/commands/`。
+  `/speckit.delivery.route`，命令目录位于 `.opencode/commands/`，v0.10.3 新增
+  `speckit.delivery.sync` 与 `speckit.delivery.pr-status` 命令。
 - 项目配置：`.specify/extensions/delivery/delivery-config.yml` 使用
   `artifact_policy: ephemeral`、`task_closure_mode: batch`、
   `max_convergence_rounds: 3`、`max_review_fix_rounds: 3`、`docs_sync: auto`，

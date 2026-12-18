@@ -14,6 +14,8 @@
 | `docs/architecture.md` | 架构定位、周边关系、分层与设计取舍、关键设计决策、非目标与新增能力清单 | 当前文件清单与命令 |
 | `docs/architecture/repository-map.md` | 当前项目分组与文件地图、公共契约/数据/外部边界、运行时边界、阅读路径、已知缺口 | 完整设计论证 |
 | `docs/development/quality-gates.md` | 实际质量命令、工具配置映射、规则拥有者、SDD 交付门禁、CI 与限制 | 语言语义规则的定义 |
+| `docs/development/testing-policy.md` | 测试分层、发现/选择、夹具与外部环境隔离、回归验收策略 | 工程原则定义、机械命令清单或每次 Run 的流水账 |
+| `docs/development/harness.md` | 编码宿主入口、指令可达性、共享文件、安装恢复与验证能力 | 原生 Delivery 状态机、测试配方或单次运行日志 |
 | `docs/development/csharp-conventions.md` | C# 类型、注册模式、EF Core/多租户、异步资源与测试语义约定 | 命令清单与机械规则第二份定义 |
 | `docs/decisions/README.md` 与 `docs/decisions/` | ADR 编号、状态、批准与替代规则及索引 | 临时规划、任务队列 |
 | `openspec/` | 现行行为规格（`specs/`）与历史变更归档（`changes/archive/`） | 长期共享规则的第二份定义 |
@@ -30,6 +32,9 @@ docs/
 │   └── repository-map.md
 ├── development/
 │   ├── quality-gates.md
+│   ├── testing-policy.md
+│   ├── harness.md
+│   ├── verification-map.md       # 存在可核实用户入口时才创建（当前不创建）
 │   └── csharp-conventions.md
 └── decisions/
     ├── README.md
@@ -40,7 +45,8 @@ openspec/
 ```
 
 - 固定目录名小写；不创建空目录或占位页。只有出现真实部署/运维内容时才创建
-  `docs/operations/`（当前不存在）。
+  `docs/operations/`（当前不存在）。`docs/development/verification-map.md` 只在存在
+  可核实、可隔离且可清理的用户入口时创建；当前项目没有这种入口，因此不创建占位页。
 - 文件名使用小写 kebab-case，一页一个主题；当前活跃源码语言为 C#/.NET，语言约定
   固定为 `docs/development/csharp-conventions.md`。
 - ADR 使用四位递增编号与描述性 slug（`NNNN-<slug>.md`）；编号不复用，已接受决定

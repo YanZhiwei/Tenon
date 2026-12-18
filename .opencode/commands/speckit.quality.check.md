@@ -48,6 +48,24 @@ check rather than relabeling old results with a new fingerprint. Expand `{change
 `{affected_tests}` only when their values are known; never execute a literal
 placeholder or invent a package-manager command.
 
+Before executing the selected commands, use the installed deterministic helper
+when available:
+
+```text
+<verified-python> .specify/extensions/quality/scripts/quality_profile.py plan \
+  --root . --config .specify/extensions/quality/quality-config.yml \
+  --file <changed-path> --json
+```
+
+Use its matched profiles, excluded paths, unprofiled paths, required checks and
+Hook candidates as the selection input. The helper reads the project
+configuration and never installs or enables a Hook. Its `check` operation may
+execute the same project-owned commands for a mechanical probe, but native
+runner summaries, test counts, execution identities and receipts remain part
+of this Quality command's closure contract. If the helper reports a profile
+gap or invalid command, block the Quality result; do not infer a language
+default or silently fall back to a different tool.
+
 Before matching, remove paths matching `excluded_paths` in the configuration.
 List them in `EXCLUDED_PATHS`; do not execute a profile, report a pass, or raise
 a profile gap for them. Exclusion is scope control, never a quality pass.

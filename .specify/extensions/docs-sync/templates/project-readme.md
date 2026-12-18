@@ -1,64 +1,26 @@
-# <project-name>
+# Project README Profile
 
-<!-- One paragraph: what the project provides, who should use it, and what it
-     deliberately does not do. Derive it from the repository, not from
-     marketing copy. -->
+Use the [unified content contract](readme-contract.md) and its
+[English](readme.md) or [Chinese](readme.zh-CN.md) template. This file preserves
+the project-template entry point; it is not a second full README skeleton.
 
-This README is the index. Keep it short: claims, the shortest working path, and
-links. Detail belongs in the documents listed under Documentation map.
+Apply the unified reader journey to the product:
 
-## Contents
+- Keep an introduction, current background/problem, smallest working example,
+  user/integration navigation and developer entry on the page. An index is not
+  an excuse to remove useful context or require readers to guess its purpose.
+- Summarize the whole product and link actual package READMEs and guides. Move
+  full manuals, API catalogs, detailed architecture and history to their owners.
+- Preserve the actual primary language, adopted paired READMEs, custom paths,
+  useful examples, fixed section policy and reviewed line budget.
+- Register actual new documentation with real links; omit absent pages. Typical
+  default owners are `docs/README.md`, `docs/architecture/repository-map.md`,
+  `docs/development/quality-gates.md`, `docs/development/testing-policy.md`,
+  `docs/development/harness.md`, applicable language docs and
+  `docs/decisions/README.md`. Existing equivalent owners remain valid.
+- Developer instructions use verified workspace/repository commands and identify
+  their working directory, prerequisites and limitations, not a second rulebook.
 
-- [Overview](#overview)
-- [Quick start](#quick-start)
-- [Capabilities](#capabilities)
-- [Compatibility](#compatibility)
-- [Documentation map](#documentation-map)
-
-## Overview
-
-<!-- Two or three sentences on the problem and the shape of the solution.
-     Current behavior only: no release history, no "since version X". -->
-
-## Quick start
-
-```bash
-<shortest sequence that actually works in a clean checkout>
-```
-
-<!-- Prerequisites belong here only as one line plus a link; the full matrix
-     lives in the document that owns it. -->
-
-## Capabilities
-
-| Capability | Entry point | Read more |
-| --- | --- | --- |
-| <capability> | <command or API> | `docs/<topic>.md` |
-
-<!-- One row per capability, with the read-more cell as a link to the real
-     docs page. When a capability needs more than a few sentences, write
-     docs/<topic>.md and keep one row here. Do not grow this table into a
-     manual. -->
-
-## Compatibility
-
-| Item | Requirement |
-| --- | --- |
-| <runtime / host / tool> | <verified version floor> |
-
-<!-- State each requirement once. A second copy in Quick start drifts. -->
-
-## Documentation map
-
-| Document | Contents |
-| --- | --- |
-| `docs/README.md` | Documentation rules and map |
-| `docs/architecture/repository-map.md` | Components, boundaries, ownership |
-| `docs/development/quality-gates.md` | Commands, gates, and their owners |
-| `docs/development/<language>-conventions.md` | Language-specific conventions |
-| `docs/decisions/README.md` | Architecture decisions and status |
-
-<!-- Replace or remove these rows from verified project facts and link each
-     actual page under docs/ exactly once, so every new page is reachable from
-     the entry point. This table is the README's growth surface: a new page adds
-     one row, not one section. The full maintenance rule lives in docs/README.md. -->
+The command owns scoped maintenance and structure/content verification.
+Compatibility, security and operations pages remain evidence-backed conditional
+documentation, not required empty scaffolding.

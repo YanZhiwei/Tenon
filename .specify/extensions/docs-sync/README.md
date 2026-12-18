@@ -1,6 +1,9 @@
 # Documentation Projection Sync
 
-An optional extension for repositories where authored Markdown or another source tree generates a documentation site. The source is authoritative; generated projections are updated through the configured generator rather than edited directly.
+Keeps project and package READMEs useful and true to their actual contents, with
+optional authored-source/projection synchronization. README policies are
+independent of the generator being enabled; generated projections remain outputs,
+never manually maintained sources.
 
 ## Commands
 
@@ -8,29 +11,52 @@ An optional extension for repositories where authored Markdown or another source
   inbound links, and generated projections.
 - `speckit.docs-sync.package-readme`: create or refresh a package README from the
   package's real manifest, exports, CLI, configuration, dependencies, and test
-  commands.
+   commands, and align adopted Chinese/English entries.
 
 ## Package README contract
 
-The package README node runs after projection sync and before review. It serves
-two audiences:
+The README node runs after projection sync and before review. One
+[content contract](templates/readme-contract.md) serves evaluators deciding if
+it fits, users/integrating developers trying to use it, and maintainers changing
+it. Its default reader journey is introduction, background/problem, quick start,
+usage, compatibility/limits, development, contributing, documentation map,
+release/versioning and license. Keep useful context and a minimal example on the
+page; move complete manuals and history to their owners.
 
-- users: purpose and non-goals, install, quick start, public API/CLI/config,
-  errors and limits, compatibility, license;
-- maintainers: ownership, dependency direction, development and test commands,
-  release/versioning, contributing.
+The unified template is available in [English](templates/readme.md) and
+[Chinese](templates/readme.zh-CN.md). [Package](templates/package-readme.md) and
+[project](templates/project-readme.md) profiles adapt scope, not duplicate policy.
+Existing equivalent headings and useful examples remain valid. Maintain actual
+adopted language pairs together, using common source facts and reciprocal links;
+preserve intentional redirects and do not create pairs for unrelated packages.
+
+Optional visuals live inside those same reader sections: overall architecture
+after Introduction, a minimal use flow by Quick start, developer interactions
+in Development, and real screenshots in Usage. GitHub-native Mermaid is the
+default small-graph format; an existing/static asset or deliberate native
+renderer may be used when appropriate. The template blocks are labeled skeletons,
+never implementation evidence. Replace/remove placeholders, verify source facts
+and bilingual topology, and report `VISUALS` with evidence or an omission reason.
+Simple packages need no pictures; fake screenshots, stale diagrams and implicit
+renderer installation are not allowed.
 
 For a new package, the command compares two or three comparable public projects
 and records what it adopted or rejected. For a changed package, it judges each
 changed surface and reports `updated`, `unchanged-with-reason`, or `gap`; it never
 invents commands, defaults, or APIs. The packaged
-[template](templates/package-readme.md) is the structure, and `package_readme`
+[package profile](templates/package-readme.md) applies the shared structure, and `package_readme`
 in `docs-sync-config.yml` controls whether gaps block (`required`) or are only
 reported (`auto`).
 
+Default `scope=outgoing-diff` does not become a repository-wide rewrite when the
+diff is empty. Use an explicit `package=<path>` for one existing package, or
+`scope=inventory` for the announced configured/discovered inventory. Package and
+project `auto|required|off` policies operate independently. No applicable scope
+is `not-applicable`, not proof that every README meets the content contract.
+
 ## README structure contract
 
-A README is an index, not a log. `project_readme` in `docs-sync-config.yml`
+A README is an index with useful reader context, not a log. `project_readme` in `docs-sync-config.yml`
 (default `auto` when the key or config is absent) extends the same contract to project entry READMEs listed by
 `readme_paths`, with `readme_max_lines`, `readme_sections`, and
 `readme_docs_root` bounding how much lives in the entry point.
@@ -46,8 +72,10 @@ deterministic guard. It fails on duplicate headings, a stale or broken table of
 contents, release-anchored prose, a broken local link, an exceeded line budget,
 a new document the index never links, and a section appended at the end of the
 file. Its `SECTIONS:` output is the split worklist. The packaged
-[project template](templates/project-readme.md) shows the index shape and the
-`docs/` layout it expects.
+[project profile](templates/project-readme.md) preserves real product navigation
+and documentation owners. `READER_COVERAGE` and `BILINGUAL_ALIGNMENT` report
+content and language results separately: structural pass alone proves neither
+complete reader coverage nor valid API examples or bilingual equivalence.
 
 ## Project governance templates
 
@@ -71,6 +99,20 @@ baselines cover Python (`python-conventions.md`), TypeScript/JavaScript
 (`go-conventions.md`), Java (`java-conventions.md`), and Rust
 (`rust-conventions.md`). `speckit.delivery.init` includes only languages detected
 from verified project facts or explicitly confirmed by the user.
+
+The [testing-policy baseline](templates/project-docs/development/testing-policy.md)
+owns test layers, discovery/selection, isolation and acceptance; the
+[Harness baseline](templates/project-docs/development/harness.md) owns actual host
+entries, instruction reachability, shared files, restoration and verification
+capabilities. When a project has user-facing paths that need a repeatable
+walkthrough, the optional
+[verification map](templates/project-docs/development/verification-map.md)
+owns those scenario recipes and entry-point coverage; it does not replace
+Harness, Testing Policy, Quality, or Evidence. Init adapts these documents only
+from real facts, including an explicitly absent test baseline or unverified
+invocation, and preserves equivalent existing owners. The quality-gates baseline indexes adopted versus proposed checks without
+introducing a second executable policy. Compatibility, security and recovery
+pages are conditional; no empty or unverified capability pages are required.
 
 New projects initialized by `speckit.delivery.init` default to
 `package_readme: required` and `project_readme: required` unless their project

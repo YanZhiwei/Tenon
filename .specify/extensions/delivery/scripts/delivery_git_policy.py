@@ -125,6 +125,27 @@ def feature_probes(explicit: str | None) -> tuple[str, ...]:
     return tuple(f"{feature}/{name}" for name in ("spec.md", "plan.md", "tasks.md"))
 
 
+def shared_paths(values: list[str]) -> tuple[str, ...]:
+    """Validate exact existing files without expanding globs or following links."""
+    root = Path.cwd().resolve()
+    paths = []
+    for value in values:
+        path = Path(value)
+        if (
+            not value or "\\" in value or any(char in value for char in "*?[]")
+            or path.is_absolute() or path.as_posix() != value
+            or any(part in ("..", ".git") for part in path.parts)
+            or any((root / Path(*path.parts[:index])).is_symlink()
+                   for index in range(1, len(path.parts) + 1))
+            or not (root / path).resolve().is_relative_to(root)
+            or not (root / path).is_file()
+        ):
+            raise ValueError(f"Shared path must be an exact existing regular project-relative file: {value}")
+        if value not in paths:
+            paths.append(value)
+    return tuple(paths)
+
+
 def write_atomic(path: Path, content: bytes, prefix: str = ".gitignore.sd-") -> None:
     stream = tempfile.NamedTemporaryFile(dir=path.parent, prefix=prefix, delete=False)
     temporary = Path(stream.name)
@@ -179,6 +200,8 @@ def main() -> int:
     parser.add_argument("--artifact-policy", required=True, choices=("ephemeral", "tracked"))
     parser.add_argument("--feature-dir", help="exact Feature directory, overriding the Core feature binding for this check")
     parser.add_argument("--delivery-run", help="exact existing Delivery run to check")
+    parser.add_argument("--shared-path", action="append", default=[],
+                        help="exact existing shared host entry or governing file to verify (repeatable; check only)")
     args = parser.parse_args()
     rules = OPERATIONAL + (EPHEMERAL if args.artifact_policy == "ephemeral" else ())
     try:
@@ -186,6 +209,9 @@ def main() -> int:
                    allowed=(0, 128) if args.action == "preview" else (0,)).rstrip(b"\r\n")
         if root and Path(os.fsdecode(root)).resolve() != Path.cwd().resolve():
             raise ValueError("Run from the project's Git root.")
+        if args.shared_path and args.action != "check":
+            raise ValueError("--shared-path is a read-only check option; apply approved files before checking them.")
+        shared = shared_paths(args.shared_path)
         path = Path(".gitignore")
         attributes_path = Path(".gitattributes")
         if path.is_symlink() or (path.exists() and not path.is_file()):
@@ -223,7 +249,7 @@ def main() -> int:
                 print("Preview only. Initialize Git before applying or checking these rules.")
             return 0
         ignored = tuple(map(sample, rules))
-        shareable = DURABLE
+        shareable = DURABLE + shared
         project_artifacts = feature_probes(args.feature_dir)
         if args.delivery_run:
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", args.delivery_run) or ".." in args.delivery_run or args.delivery_run.endswith("."):

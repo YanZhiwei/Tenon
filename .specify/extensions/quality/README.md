@@ -50,3 +50,11 @@ The [Quality Check command](commands/speckit.quality.check.md) owns execution
 identity and original check receipts. Staged-only hooks must have checked bytes
 identical to the reviewed worktree; same HEAD/paths cannot prove this. Callers
 must not stamp a new checkout fingerprint on an old hook result.
+
+The packaged `scripts/quality_profile.py` is a deterministic selector and
+optional runner for the same project-owned profiles. `plan` reports applicable
+profiles and required commands without mutation; `check` executes those
+commands as written and returns a mechanical pass/block result. It does not
+install tools, create Hooks, infer language defaults, or replace native
+test-count and receipt requirements. Existing Hook files are reported as
+optional reuse candidates only.

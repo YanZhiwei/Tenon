@@ -51,4 +51,7 @@ excluded_paths: []
 # - "poc/**"
 # Reuse requires original checked-input/config identities, not HEAD/paths alone;
 # missing or mismatched identity reruns the affected check (see quality.check).
+# Existing pre-commit/CI Hooks are optional project capabilities. SD does not
+# install or enable them from this file; Quality may reuse a passing Hook only
+# after checking its exact input/configuration identity.
 reuse_passing_hooks: true

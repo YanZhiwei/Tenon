@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: quality
   name: Project Quality Gate
-  version: "0.10.1"
+  version: "0.10.3"
   description: "Apply project-local executable quality profiles before work can be closed."
   category: process
   effect: read-write

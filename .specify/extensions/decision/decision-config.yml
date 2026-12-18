@@ -7,6 +7,8 @@ context_files:
   - docs/architecture.md
   - docs/architecture/repository-map.md
   - docs/development/quality-gates.md
+  - docs/development/testing-policy.md
+  - docs/development/harness.md
 accepted_statuses: [accepted]
 proposed_statuses: [proposed]
 final_records_may_reference_ephemeral_specs: false

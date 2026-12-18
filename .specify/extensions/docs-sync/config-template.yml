@@ -9,7 +9,7 @@ source_is_authoritative: true
 # auto: create or refresh a README when a package is new or its public surface
 # changes, and report gaps without blocking.
 # required: block when a changed package has no README or an unresolved fact gap.
-# off: do not run speckit.docs-sync.package-readme.
+# off: skip the package dimension; an enabled project README policy still runs.
 # The shipped template keeps auto for upgrade compatibility; a new project
 # initialized by speckit.delivery.init defaults to required unless its project
 # policy says otherwise.
@@ -23,7 +23,9 @@ package_roots: []
 # A new project initialized by speckit.delivery.init defaults to required unless
 # its project policy says otherwise; existing explicit values are preserved.
 project_readme: auto
-# Project entry READMEs that stay an index of links.
+# Project entry READMEs: concise reader context/examples plus a documentation index.
+# Include both actual paths when a Chinese/English pair is adopted. No implicit
+# pair creation or repository-wide inventory; see templates/readme-contract.md.
 readme_paths: [README.md]
 # Optional line budget; when exceeded, detail moves to readme_docs_root first.
 readme_max_lines: null
