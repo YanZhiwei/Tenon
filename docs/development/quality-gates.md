@@ -67,8 +67,9 @@
   Merge Queue 或 Feature Flag 能力，因此保持手动 stack provider 且不启用 merge queue。
 - 项目未配置 Git hook（`pre-commit`/`pre-push` 未配置）；不存在的 hook 不能作为通过
   证据。
-- `pull_request_template` 为 `null` 且 `install_pull_request_template: false`，项目当前
-  没有 `.github/pull_request_template.md`；Handoff 仍生成每次变更的动态 PR 正文。
+- `pull_request_template` 为 `null` 且 `install_pull_request_template: true`；项目已按
+  SD 的 `templates/pull-request.md` 安装 `.github/pull_request_template.md` 作为 GitHub
+  静态 PR 模板，Handoff 仍按每次变更生成动态正文并通过 `--body-file` 提交。
 
 ## 4. CI 与已知限制
 

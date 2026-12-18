@@ -26,7 +26,8 @@
   受控刷新使用 `specify bundle update speckit-delivery`，不手工改写安装器拥有的
   `.specify/extensions/**` 与 `.opencode/commands/**`。
 - 共享入口与配置：`.opencode/commands/**`、`.specify/**`（除下列本机状态）、
-  `AGENTS.md`、`docs/**` 与 `.github/workflows/**` 是应被 Git 跟踪的共享内容；
+  `AGENTS.md`、`docs/**`、`.github/workflows/**` 与 `.github/pull_request_template.md`
+  是应被 Git 跟踪的共享内容；
   `.opencode/commands/` 是命令发现入口，不属于缓存。当前有效 Git 规则与安装的
   Git 策略检查均未将这些代表性共享路径判为忽略；升级新增的入口文件仍须纳入提交
   才能在干净克隆中恢复。
