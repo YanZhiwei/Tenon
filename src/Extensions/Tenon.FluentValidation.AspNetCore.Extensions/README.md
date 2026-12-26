@@ -124,4 +124,4 @@ Resources/
 
 ## 示例项目
 
-可以在 [samples/FluentValidationSample](../../samples/FluentValidationSample) 中查看完整的示例项目。 
+可以在 [samples/FluentValidationSample](../../../samples/FluentValidationSample) 中查看完整的示例项目。

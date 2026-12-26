@@ -13,7 +13,7 @@ Hangfire 扩展包，提供了更灵活的配置选项和额外的功能特性�
 
 ## 示例项目
 
-完整的使用示例请参考 [HangfireSample](../../samples/HangfireSample/README.md) 项目，其中包含：
+完整的使用示例请参考 [HangfireSample](../../../samples/HangfireSample/README.md) 项目，其中包含：
 - SQLite 存储配置示例
 - 多种服务器配置方式
 - 完整的安全认证配置

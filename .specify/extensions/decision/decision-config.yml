@@ -1,0 +1,19 @@
+adr_directories:
+  - docs/decisions
+context_files:
+  - AGENTS.md
+  - .specify/memory/constitution.md
+  - docs/README.md
+  - docs/architecture/boundaries.md
+  - docs/architecture/repository-map.md
+  - docs/decisions/README.md
+  - docs/development/code-governance.md
+  - docs/development/csharp-conventions.md
+  - docs/development/harness.md
+  - docs/development/quality-gates.md
+  - docs/development/technical-debt.md
+  - docs/development/testing-policy.md
+accepted_statuses: [accepted]
+proposed_statuses: [proposed]
+# Final ADRs must stand independently of ignored Spec and Bug reports.
+final_records_may_reference_ephemeral_specs: false

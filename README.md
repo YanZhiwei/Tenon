@@ -7,7 +7,7 @@
 <p align="center">像榫卯一样，按需拼装 .NET 后端基础设施。</p>
 
 <p align="center">
-  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml/badge.svg?branch=dev" alt="Build" /></a>
+  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/ci.yaml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/ci.yaml/badge.svg?branch=dev" alt="Build" /></a>
   <a href="https://www.nuget.org/packages/Tenon.Abstractions"><img src="https://img.shields.io/nuget/vpre/Tenon.Abstractions.svg" alt="NuGet" /></a>
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
@@ -16,6 +16,20 @@
 <p align="center"><a href="README.en.md">English</a> | 简体中文</p>
 
 ---
+
+## 目录
+
+- [设计原则](#设计原则)
+- [能力与包](#能力与包)
+- [快速开始](#快速开始)
+- [使用示例](#使用示例)
+- [项目结构](#项目结构)
+- [示例项目](#示例项目)
+- [兼容性与限制](#兼容性与限制)
+- [文档地图](#文档地图)
+- [构建与发布](#构建与发布)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
 
 Tenon 是一套面向 **.NET 9** 的模块化基础设施库。它把缓存、分布式锁、布隆过滤器、事件总线、分布式 ID、仓储、多租户、认证等常见后端能力，收敛为**统一抽象 + 多种实现 + 少量扩展**：业务代码只依赖抽象，底层用 Redis 还是内存，由配置决定。
 
@@ -48,7 +62,6 @@ Tenon 是一套面向 **.NET 9** 的模块化基础设施库。它把缓存、�
 | 日志 | — | `Tenon.Infra.Serilog`、`Tenon.Serilog.AspNetCore.Extensions` |
 | 弹性与重试 | — | `Tenon.Infra.Polly` |
 | 后台任务 | — | `Tenon.Hangfire.Extensions` |
-| 配置中心 | — | `Tenon.CentralizedConfiguration.Apollo` |
 | Windows 桌面 | — | `Tenon.Infra.Windows.Win32`、`Tenon.Infra.Windows.Form`、`Tenon.Windows.Extensions` |
 
 > 包名与 `src/` 下的项目一一对应；个别较新的包尚未发布到 NuGet，可从源码自行打包。各抽象包一般不单独使用，需搭配一个实现包。
@@ -71,7 +84,7 @@ dotnet test
 dotnet run --project samples/OpenApiSample
 ```
 
-> `test/` 下的集成测试依赖 Redis、MySQL、Consul 等外部服务；RabbitMQ 相关示例同理，运行前请先启动对应服务。
+> `test/` 下的 3 个 xUnit 项目共 39 个测试，当前无需 Redis、MySQL、Consul 等外部服务；部分 `samples/` 示例（如 Redis、MySQL、Consul、RabbitMQ、Hangfire 与 Windows）依赖相应外部服务或桌面平台，运行前请先按示例配置准备环境。
 
 ## 使用示例
 
@@ -244,7 +257,7 @@ Tenon/
 │   ├── Helpers/ & Models/  # 通用工具与共享模型
 │   └── Tenon.*/            # 各能力的实现包：Repository、Caching、BloomFilter、EventBus…
 ├── samples/                # 可运行的示例项目
-├── test/                   # 单元测试与集成测试
+├── test/                   # xUnit 单元测试（3 个项目）
 └── .github/workflows/      # CI 构建与 NuGet 发布
 ```
 
@@ -264,9 +277,26 @@ Tenon/
 | [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + 事件总线 |
 | [Windows](samples/Windows/) | HookSample、Win32Sample |
 
+## 兼容性与限制
+
+- 运行时：库的目标框架为 `net9.0`，Windows 集成项目目标为 `net9.0-windows`；消费方需支持 .NET 9。
+- 稳定性：当前为预发布 `0.0.1-alpha`，API 与契约可能调整；版本和发布规则见[构建与发布](#构建与发布)。
+- 外部依赖：部分能力依赖 Redis、MySQL、SQLite、Consul、RabbitMQ 或 Windows 桌面环境，使用前按对应包与示例配置准备服务。
+- 验证覆盖：当前 39 个自动化测试仅覆盖内存缓存、Castle 缓存拦截和 Consul 扩展配置；真实外部服务集成测试与端到端验收尚未建立，详见[测试策略](docs/development/testing-policy.md)。
+- 不提供独立 CLI 或完整应用框架；按需引用单个包。
+
+## 文档地图
+
+- [文档规则与索引](docs/README.md)
+- [架构边界与约束](docs/architecture/boundaries.md)、[仓库地图](docs/architecture/repository-map.md)
+- [架构决策（ADR）](docs/decisions/README.md)
+- [代码设计与维护规范](docs/development/code-governance.md)、[C# 与 .NET 约定](docs/development/csharp-conventions.md)
+- [质量门](docs/development/quality-gates.md)、[测试策略](docs/development/testing-policy.md)、[技术债与质量基线](docs/development/technical-debt.md)
+- [OpenCode Harness 契约](docs/development/harness.md)
+
 ## 构建与发布
 
-- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/dotnet.yml) 工作流在 .NET 9 上执行 `restore`、`build`、`test` 与格式/代码样式/analyzer 校验。
+- **CI**：向 `dev` 分支推送或提交 PR 时，由 [Build](.github/workflows/ci.yaml) 工作流在 .NET 9 上执行 `restore`、`build`、`test`、格式/代码样式/analyzer 校验，以及 README 结构、文档索引与治理模板检查。
 - **NuGet**：手动触发 [Publish](.github/workflows/nuget_publish.yml) 工作流，以 Release 配置打包并发布（自动排除 samples 与 tests）。
 - **版本**：由 `src/version.props` 统一管理，当前为 `0.0.1-alpha`，API 可能调整；包元数据见 `src/nuget.props`。
 

@@ -207,7 +207,7 @@ public class CustomOptionsExtension : IDistributedIdOptionsExtension
 
 ## 🤝 参与贡献
 
-欢迎参与项目贡献！请阅读我们的[贡献指南](../../../CONTRIBUTING.md)了解如何参与项目开发。
+欢迎参与项目贡献！请阅读我们的[贡献指南](../../../README.md#参与贡献)了解如何参与项目开发。
 
 ## 📄 开源协议
 

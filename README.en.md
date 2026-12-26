@@ -7,7 +7,7 @@
 <p align="center">Assemble .NET backend infrastructure on demand, like mortise and tenon joints.</p>
 
 <p align="center">
-  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/dotnet.yml/badge.svg?branch=dev" alt="Build" /></a>
+  <a href="https://github.com/YanZhiwei/Tenon/actions/workflows/ci.yaml"><img src="https://github.com/YanZhiwei/Tenon/actions/workflows/ci.yaml/badge.svg?branch=dev" alt="Build" /></a>
   <a href="https://www.nuget.org/packages/Tenon.Abstractions"><img src="https://img.shields.io/nuget/vpre/Tenon.Abstractions.svg" alt="NuGet" /></a>
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
@@ -16,6 +16,20 @@
 <p align="center"><a href="README.md">简体中文</a> | English</p>
 
 ---
+
+## Contents
+
+- [Design Principles](#design-principles)
+- [Capabilities and Packages](#capabilities-and-packages)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Repository Layout](#repository-layout)
+- [Samples](#samples)
+- [Compatibility and Limits](#compatibility-and-limits)
+- [Documentation Map](#documentation-map)
+- [Build and Release](#build-and-release)
+- [Contributing](#contributing)
+- [License](#license)
 
 Tenon is a modular infrastructure library for **.NET 9**. It distills recurring backend concerns — caching, distributed locking, bloom filters, event bus, distributed IDs, repositories, multi-tenancy, authentication — into **a unified abstraction + multiple implementations + small extension packages**. Your business code depends only on abstractions; whether the underlying store is Redis or in-memory is a configuration decision.
 
@@ -48,7 +62,6 @@ Tenon is a modular infrastructure library for **.NET 9**. It distills recurring 
 | Logging | — | `Tenon.Infra.Serilog`, `Tenon.Serilog.AspNetCore.Extensions` |
 | Resilience | — | `Tenon.Infra.Polly` |
 | Background jobs | — | `Tenon.Hangfire.Extensions` |
-| Configuration center | — | `Tenon.CentralizedConfiguration.Apollo` |
 | Windows desktop | — | `Tenon.Infra.Windows.Win32`, `Tenon.Infra.Windows.Form`, `Tenon.Windows.Extensions` |
 
 > Package names match the projects under `src/`; a few recent packages are not on NuGet yet and can be packed from source. Abstraction packages are not meant to be used alone — pair them with one implementation.
@@ -71,7 +84,7 @@ Run a sample:
 dotnet run --project samples/OpenApiSample
 ```
 
-> Integration tests under `test/` depend on Redis, MySQL, Consul, and other external services. RabbitMQ samples work the same way — start the services described in their `appsettings.json` first.
+> The three xUnit projects under `test/` contain 39 tests and currently require no external Redis, MySQL, Consul, or other services. Some samples under `samples/` (for example Redis, MySQL, Consul, RabbitMQ, Hangfire, and Windows) depend on external services or desktop platforms; prepare their documented environment before running them.
 
 ## Usage
 
@@ -244,7 +257,7 @@ Tenon/
 │   ├── Helpers/ & Models/  # Shared helpers and models
 │   └── Tenon.*/            # Implementations: Repository, Caching, BloomFilter, EventBus…
 ├── samples/                # Runnable samples
-├── test/                   # Unit and integration tests
+├── test/                   # xUnit unit tests (3 projects)
 └── .github/workflows/      # CI build and NuGet publishing
 ```
 
@@ -264,9 +277,26 @@ Tenon/
 | [MediatREventBusSample](samples/MediatREventBusSample) | MediatR + event bus |
 | [Windows](samples/Windows/) | HookSample, Win32Sample |
 
+## Compatibility and Limits
+
+- Runtime: library target framework is `net9.0`, and Windows integration projects target `net9.0-windows`; consumers must support .NET 9.
+- Stability: current prerelease is `0.0.1-alpha`, so APIs and contracts may change. See [Build and Release](#build-and-release) for versioning and publishing.
+- External dependencies: some capabilities require Redis, MySQL, SQLite, Consul, RabbitMQ, or a Windows desktop environment; prepare the services described by the package and sample configuration before use.
+- Verification coverage: the 39 automated tests currently cover only in-memory caching, Castle cache interception, and Consul extension configuration; real external-service integration tests and end-to-end acceptance are not established. See [testing policy](docs/development/testing-policy.md).
+- No standalone CLI or full application framework is provided; reference only the packages you need.
+
+## Documentation Map
+
+- [Documentation rules and index](docs/README.md)
+- [Architecture boundaries and constraints](docs/architecture/boundaries.md), [repository map](docs/architecture/repository-map.md)
+- [Architecture decisions (ADRs)](docs/decisions/README.md)
+- [Code design and maintenance governance](docs/development/code-governance.md), [C# and .NET conventions](docs/development/csharp-conventions.md)
+- [Quality gates](docs/development/quality-gates.md), [testing policy](docs/development/testing-policy.md), [technical debt and quality baseline](docs/development/technical-debt.md)
+- [OpenCode Harness contract](docs/development/harness.md)
+
 ## Build and Release
 
-- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/dotnet.yml) workflow (`restore`, `build`, `test`, and format/style/analyzer checks) on .NET 9.
+- **CI**: pushing to or opening a PR against `dev` runs the [Build](.github/workflows/ci.yaml) workflow (`restore`, `build`, `test`, format/style/analyzer checks, plus README structure, documentation index, and governance template checks) on .NET 9.
 - **NuGet**: the [Publish](.github/workflows/nuget_publish.yml) workflow is triggered manually; it packs in Release and pushes to NuGet (samples and tests excluded).
 - **Versioning**: managed in `src/version.props`; currently `0.0.1-alpha`, so APIs may change. Package metadata lives in `src/nuget.props`.
 

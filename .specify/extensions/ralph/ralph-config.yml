@@ -1,0 +1,2 @@
+# Match the project artifact policy selected during Harness setup.
+artifact_policy: ephemeral

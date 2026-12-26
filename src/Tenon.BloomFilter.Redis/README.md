@@ -228,8 +228,8 @@ public class DuplicateChecker
 
 ## 🤝 参与贡献
 
-欢迎参与项目贡献！请阅读我们的[贡献指南](../CONTRIBUTING.md)了解如何参与项目开发。
+欢迎参与项目贡献！请阅读我们的[贡献指南](../../README.md#参与贡献)了解如何参与项目开发。
 
 ## 📄 开源协议
 
-本项目采用 MIT 开源协议 - 详情请查看 [LICENSE](../LICENSE) 文件。
+本项目采用 MIT 开源协议 - 详情请查看 [LICENSE](../../LICENSE) 文件。

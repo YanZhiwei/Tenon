@@ -1,0 +1,40 @@
+schema_version: "1.0"
+workflow:
+  id: "performance-audit"
+  name: "Spec Kit Delivery Performance Audit"
+  version: "0.13.0"
+  author: "Yan Zhiwei"
+  description: "Read-only measurement and bottleneck analysis for CI, Actions, and Delivery runs."
+
+requires:
+  speckit_version: ">=1.2.3"
+  integrations:
+    any: ["codex", "claude", "copilot", "gemini", "opencode", "cursor-agent", "generic"]
+
+inputs:
+  scope:
+    type: string
+    required: true
+    prompt: "Describe the CI, Actions, or Delivery performance question"
+  integration:
+    type: string
+    default: "auto"
+  observation_window:
+    type: string
+    default: "available local evidence"
+    prompt: "Observation window or run/session identity"
+
+steps:
+  - id: audit
+    command: speckit.delivery.audit
+    capture: true
+    integration: "{{ inputs.integration }}"
+    input:
+      args: >-
+        observation_window={{ inputs.observation_window }}
+        {{ inputs.scope }}
+        This is a read-only performance audit. Do not create Feature or Bug
+        records, queues, files, or branches, dispatch implementation or review
+        agents, or start the recommended follow-up. Return the SD_AUDIT summary
+        required by speckit.delivery.audit and distinguish measured facts from
+        hypotheses.

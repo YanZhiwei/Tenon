@@ -1,0 +1,8 @@
+adr_directories:
+  - docs/decisions
+context_files:
+  - AGENTS.md
+accepted_statuses: [accepted]
+proposed_statuses: [proposed]
+# Final ADRs must stand independently of ignored Spec and Bug reports.
+final_records_may_reference_ephemeral_specs: false
