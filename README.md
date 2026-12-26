@@ -245,18 +245,8 @@ Tenon/
 │   └── Tenon.*/            # 各能力的实现包：Repository、Caching、BloomFilter、EventBus…
 ├── samples/                # 可运行的示例项目
 ├── test/                   # 单元测试与集成测试
-├── docs/                   # 架构与设计文档
-├── openspec/               # 规格与变更提案（规格驱动开发）
 └── .github/workflows/      # CI 构建与 NuGet 发布
 ```
-
-分层规则、关键设计决策与取舍见 [架构设计说明](docs/architecture.md)；文档规则与索引见
-[文档规则](docs/README.md)，模块职责见 [仓库地图](docs/architecture/repository-map.md)，
-质量入口与已知限制见 [质量门](docs/development/quality-gates.md)，测试分层与隔离见
-[测试策略](docs/development/testing-policy.md)，宿主入口与共享文件见
-[Harness 使用契约](docs/development/harness.md)，C# 约定见
-[C# 与 .NET 约定](docs/development/csharp-conventions.md)，长期决策见
-[架构决策](docs/decisions/README.md)。
 
 ## 示例项目
 
@@ -286,7 +276,7 @@ Tenon/
 2. 提交前确保 `dotnet build` 通过，并为改动补充或更新测试；
 3. 向 `dev` 分支提交 Pull Request，说明变更动机与影响范围。
 
-较大的改动建议先开 Issue 讨论，或在 `openspec/` 下提交变更提案，明确规格与验收标准后再动手。
+较大的改动建议先开 Issue 讨论。
 
 ## 许可证
 
