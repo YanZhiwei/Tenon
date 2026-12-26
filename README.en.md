@@ -245,12 +245,8 @@ Tenon/
 │   └── Tenon.*/            # Implementations: Repository, Caching, BloomFilter, EventBus…
 ├── samples/                # Runnable samples
 ├── test/                   # Unit and integration tests
-├── docs/                   # Architecture and design docs
-├── openspec/               # Specs and change proposals (spec-driven development)
 └── .github/workflows/      # CI build and NuGet publishing
 ```
-
-See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for layering rules, key decisions, and trade-offs; [Documentation rules](docs/README.md) for the documentation index, [Repository map](docs/architecture/repository-map.md) for module ownership, [Quality gates](docs/development/quality-gates.md) for verification commands, [Testing policy](docs/development/testing-policy.md) for test layers and isolation, [Harness contract](docs/development/harness.md) for host entry and shared files, [C# and .NET conventions](docs/development/csharp-conventions.md) for code rules, and [Architecture decisions](docs/decisions/README.md) for ADR policy.
 
 ## Samples
 
@@ -280,7 +276,7 @@ See [Architecture design and trade-offs](docs/architecture.md) (in Chinese) for 
 2. Make sure `dotnet build` passes and add or update tests for your change.
 3. Open a pull request against `dev` describing the motivation and impact.
 
-For larger changes, please open an issue first, or add a change proposal under `openspec/` so the spec and acceptance criteria are agreed before implementation.
+For larger changes, please open an issue first.
 
 ## License
 
