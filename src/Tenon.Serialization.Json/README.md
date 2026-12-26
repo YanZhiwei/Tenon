@@ -236,3 +236,4 @@ services.AddCustomJsonSerializer();
   "temperatureC": 23,
   "summary": "Warm"
 }
+```

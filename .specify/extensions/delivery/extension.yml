@@ -1,0 +1,57 @@
+schema_version: "1.0"
+
+extension:
+  id: delivery
+  name: Spec Kit Delivery Core
+  version: "0.13.0"
+  description: "Guide native Spec Kit commands, initialize and maintain project Harness rules, and expose optional delivery tools."
+  category: process
+  effect: read-write
+  author: Yan Zhiwei
+  repository: https://github.com/YanZhiwei/speckit-delivery
+  homepage: https://github.com/YanZhiwei/speckit-delivery/tree/main/extensions/delivery
+  license: MIT
+
+requires:
+  speckit_version: ">=0.16.4"
+
+provides:
+  commands:
+    - name: speckit.delivery.route
+      file: commands/speckit.delivery.route.md
+      aliases: [sd]
+      description: "Use applicable official Spec Kit commands and existing project checks in the active host."
+    - name: speckit.delivery.audit
+      file: commands/speckit.delivery.audit.md
+      description: "Measure delivery and CI bottlenecks without creating a delivery run or changing project files."
+    - name: speckit.delivery.method
+      file: commands/speckit.delivery.method.md
+      description: "Apply a configured design, diagnosis/testing, or review method within the existing phase and return scope-bound analysis."
+    - name: speckit.delivery.skill
+      file: commands/speckit.delivery.skill.md
+      description: "Execute a verified mature Skill inside an existing implementation, test, simplification, or observation owner."
+    - name: speckit.delivery.init
+      file: commands/speckit.delivery.init.md
+      description: "Discover project governance and create a project-local delivery configuration."
+    - name: speckit.delivery.sync
+      file: commands/speckit.delivery.sync.md
+      description: "Reconcile existing SDD governance, host entries, and engineering gates with verified project facts."
+    - name: speckit.delivery.pr-status
+      file: commands/speckit.delivery.pr-status.md
+      description: "Read the current GitHub pull-request state, checks, review threads, and blockers without remote mutation."
+    - name: speckit.delivery.tasks-check
+      file: commands/speckit.delivery.tasks-check.md
+      description: "Flag material acceptance and design coverage gaps in native Tasks."
+  config:
+    - name: delivery-config.yml
+      template: config-template.yml
+      description: "Project-local governance paths, artifact policy, and optional tool settings."
+      required: true
+
+hooks:
+  after_tasks:
+    command: speckit.delivery.tasks-check
+    optional: false
+    description: "Check coverage of critical acceptance and design constraints in native Tasks."
+
+tags: ["sdd", "delivery", "routing", "pr", "configuration"]

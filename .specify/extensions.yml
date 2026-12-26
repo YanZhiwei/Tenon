@@ -1,0 +1,52 @@
+installed:
+- bug
+- decision
+- delivery
+- diagram
+- docs-sync
+- quality
+- ralph
+- review
+- simplify
+settings:
+  auto_execute_hooks: true
+hooks:
+  after_tasks:
+  - extension: delivery
+    command: speckit.delivery.tasks-check
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.delivery.tasks-check?
+    description: Check coverage of critical acceptance and design constraints in native
+      Tasks.
+    condition: null
+  before_plan:
+  - extension: decision
+    command: speckit.decision.context
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.decision.context?
+    description: Read applicable Git-tracked ADRs and return design constraints to
+      native Plan.
+    condition: null
+  before_bug_fix:
+  - extension: decision
+    command: speckit.decision.context
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.decision.context?
+    description: Read ADR constraints when the assessed repair touches a governing
+      boundary.
+    condition: null
+  after_plan:
+  - extension: decision
+    command: speckit.decision.suggest
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.decision.suggest?
+    description: Flag material design decisions that may need an ADR.
+    condition: null

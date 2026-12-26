@@ -78,25 +78,25 @@ public readonly struct CacheValue<T>
 Tenon 框架提供了多种缓存实现，都基于此抽象接口：
 
 ### 1. 内存缓存
-[Tenon.Caching.InMemory](../Tenon.Caching.InMemory/README.md)
+[Tenon.Caching.InMemory](../../Tenon.Caching.InMemory/README.md)
 - 基于 System.Runtime.Caching
 - 适用于单机部署场景
 - 高性能、低延迟
 
 ### 2. Redis 缓存
-[Tenon.Caching.Redis](../Tenon.Caching.Redis/README.md)
+[Tenon.Caching.Redis](../../Tenon.Caching.Redis/README.md)
 - Redis 缓存抽象实现
 - 支持多种 Redis 客户端
 - 分布式缓存基础
 
 ### 3. StackExchange.Redis 实现
-[Tenon.Caching.RedisStackExchange](../Tenon.Caching.RedisStackExchange/README.md)
+[Tenon.Caching.RedisStackExchange](../../Tenon.Caching.RedisStackExchange/README.md)
 - 基于 StackExchange.Redis
 - 企业级分布式缓存方案
 - 高性能、高可用
 
 ### 4. Castle 拦截器
-[Tenon.Caching.Interceptor.Castle](../Tenon.Caching.Interceptor.Castle/README.md)
+[Tenon.Caching.Interceptor.Castle](../../Tenon.Caching.Interceptor.Castle/README.md)
 - AOP 缓存实现
 - Cache-Aside 模式
 - 延时双删策略
@@ -215,8 +215,8 @@ public async Task<User> GetUserWithRetryAsync(int userId)
 
 ## 🤝 参与贡献
 
-欢迎参与项目贡献！请阅读我们的[贡献指南](../CONTRIBUTING.md)了解如何参与项目开发。
+欢迎参与项目贡献！请阅读我们的[贡献指南](../../../README.md#参与贡献)了解如何参与项目开发。
 
 ## 📄 开源协议
 
-本项目采用 MIT 开源协议 - 详情请查看 [LICENSE](../LICENSE) 文件。
+本项目采用 MIT 开源协议 - 详情请查看 [LICENSE](../../../LICENSE) 文件。

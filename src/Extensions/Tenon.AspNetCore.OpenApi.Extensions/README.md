@@ -13,7 +13,7 @@ Scalar UI OpenAPI 扩展包，提供了更美观的 API 文档界面和更灵活
 
 ## 示例项目
 
-完整的使用示例请参考 [OpenApiSample](../../samples/OpenApiSample/README.md) 项目，其中包含：
+完整的使用示例请参考 [OpenApiSample](../../../samples/OpenApiSample/README.md) 项目，其中包含：
 - JWT Bearer 认证示例
 - 数组参数处理示例
 - 主题定制示例
