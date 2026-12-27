@@ -239,6 +239,13 @@ Do not hand-edit installer-owned commands or pinned third-party Skill bytes;
 stale installations require the normal controlled update with configuration
 preservation.
 
+When the project explicitly adopts Delivery's host hooks, read the installed
+`.specify/extensions/delivery/harness/README.md` for the active host. Include
+only the approved project-local hook entries in the existing setup or Sync
+proposal and preserve unrelated settings. Verify the actual context and
+pre-tool events in a disposable worktree. Record an unverified or unavailable
+event separately from a packaged or configured adapter.
+
 Map local and CI checks, including adopted extension checks, by exact command or definition, working
 directory, runtime/tool version, restore/dependency sources, selected paths,
 environment/services, failure behavior, and actual execution evidence.

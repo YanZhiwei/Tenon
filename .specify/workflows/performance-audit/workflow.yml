@@ -2,7 +2,7 @@ schema_version: "1.0"
 workflow:
   id: "performance-audit"
   name: "Spec Kit Delivery Performance Audit"
-  version: "0.13.0"
+  version: "0.13.2"
   author: "Yan Zhiwei"
   description: "Read-only measurement and bottleneck analysis for CI, Actions, and Delivery runs."
 

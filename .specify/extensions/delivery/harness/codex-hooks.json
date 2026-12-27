@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|clear|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --offline --script \"$(git rev-parse --show-toplevel)/.specify/extensions/delivery/scripts/delivery_harness.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|PowerShell|exec_command|shell_command|shell|local_shell|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --offline --script \"$(git rev-parse --show-toplevel)/.specify/extensions/delivery/scripts/delivery_harness.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -28,3 +28,7 @@ pull_request_template: null
 # When true, Delivery Init may copy the packaged fallback template to
 # .github/pull_request_template.md only with explicit approval.
 install_pull_request_template: false
+# Optional native outgoing Review report checked by the opt-in host Harness before PR creation.
+# Use an exact worktree-relative report path for projects that already require this Review.
+# harness_hooks:
+#   pr_review_report: null

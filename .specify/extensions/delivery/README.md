@@ -114,6 +114,8 @@ shared entry and governance trackability with `check --artifact-policy <policy>
 Applying a policy preserves already tracked files and reports conflicting tracked
 paths as a rejection instead of untracking them.
 Use a clean clone to verify restoration and the active host to verify execution.
+For projects that adopt host hooks, the [host Harness hook guide](harness/README.md)
+connects context recovery and pre-tool checks to the same project-owned evidence.
 
 ## Optional method adapters
 

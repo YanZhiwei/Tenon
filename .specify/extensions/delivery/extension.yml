@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: delivery
   name: Spec Kit Delivery Core
-  version: "0.13.0"
+  version: "0.13.2"
   description: "Guide native Spec Kit commands, initialize and maintain project Harness rules, and expose optional delivery tools."
   category: process
   effect: read-write

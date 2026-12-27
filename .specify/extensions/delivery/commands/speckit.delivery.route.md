@@ -15,6 +15,11 @@ $ARGUMENTS
 A leading `action=...` is a retired SD Workflow handoff. Report that it is
 unsupported and stop without changing project files.
 
+**Feature write boundary.** Keep implementation files read-only until step 3
+has returned successful pre-edit check results. This includes test-first
+writes, deletions, migrations, and shell edits. Write planning artifacts in
+their native stages.
+
 1. Read the request, applicable project instructions, Constitution, Harness
    documentation, and the relevant code or current diff. Follow explicit ADR
    references that already govern the request. Determine which outcome the
@@ -29,16 +34,23 @@ unsupported and stop without changing project files.
    handoff when supported. Do not launch a Workflow or create a parallel run,
    copied context, or approval record. An explicitly requested Workflow is
    handled through Spec Kit's native Workflow interface.
-   - For new behavior or a change that needs a design, use `speckit.specify`,
-     `speckit.plan`, and `speckit.tasks` as needed, reusing current native
-     artifacts. Use `speckit.clarify` when a material ambiguity changes the
-     acceptance criteria or design. Let native Plan run any enabled Decision
+   - For new or retired behavior, material changes to public or persisted
+     contracts, or other changes that need a design, follow `speckit.specify`,
+     `speckit.plan`, and `speckit.tasks` in order. Use `speckit.clarify` when a
+     material ambiguity changes the acceptance criteria or design. Execute each
+     stage's required setup and checks. Let native Plan run any enabled Decision
      `before_plan` hook in the active host. Reuse the resulting ADR references
      and constraints in Tasks and implementation. Do not dispatch a separate
-     ADR search around Plan. Let the native `after_plan` and `after_tasks` hooks
-     return their advice to the calling commands. Apply applicable feedback in
-     the affected native document and reconcile dependent work only. Resolve
-     material design and applicable ADR decisions with their owner before implementation.
+     ADR search around Plan. Wait for results of enabled mandatory hooks in
+     their native phases, including `after_plan` and `after_tasks` when enabled.
+     Apply relevant feedback in the affected native document and reconcile
+     dependent work only. Finish each stage and its required hooks before
+     invoking setup for the next stage. Resolve material design, coverage, and
+     applicable ADR issues before implementation.
+     Reuse prior stage results only when execution is evidenced for the same
+     Feature and relevant inputs. A Markdown file, a rendered prompt, or a
+     hook announcement alone does not establish stage execution. Resume at
+     the earliest unverified stage, preserving user work and verified tasks.
    - For a reported defect, use `speckit.bug.assess`, `speckit.bug.fix`, and
      `speckit.bug.test` as needed. Reuse current assessment and reproduction
      evidence. Native Bug Fix runs any enabled Decision `before_bug_fix` hook
@@ -46,13 +58,21 @@ unsupported and stop without changing project files.
      results. Resolve material design decisions before expanding the fix.
    - For a bounded documentation, mechanical, or behavior-preserving change,
      make the scoped edit directly and run the applicable project checks.
-3. Use `speckit.implement` for ordinary execution of native Tasks. For complex
-   work that benefits from Story checkpoints, dependency-ordered verification,
-   and authorized local commits, use `speckit.ralph.run` with the real Feature
-   directory and its existing `tasks.md` as the implementation owner for that
-   work. Pick one implementation owner for each task. Keep user work and
-   completed tasks intact when resuming. Stop at the planned output when the
-   user requested planning only.
+3. If the user requested planning only, stop at the requested planning output.
+   For Feature implementation, use `speckit.implement` for ordinary execution
+   of native Tasks. For complex work that benefits from Story checkpoints,
+   dependency-ordered verification, and authorized local commits, use
+   `speckit.ralph.run` with the real Feature directory and its existing
+   `tasks.md`. Pick one implementation owner for each task.
+   - Before the first implementation edit or resuming implementation, confirm
+     the bound Feature directory and summarize the completed native stages and
+     applicable mandatory hook results inline. Then run the selected
+     implementation owner's pre-edit checks.
+   - Wait for those results before issuing any implementation write. Keep those
+     checks and implementation writes in separate tool calls. Report an
+     unsuccessful or unavailable required check, or any remaining material
+     issue, and leave the affected implementation work untouched. Once the
+     checks succeed, use the selected owner to execute the native task queue.
 4. Follow the project's ADR policy and decision authority for durable changes.
    Reconcile affected ADRs and other durable owners under the project's document
    handoff rules before concluding work. Use the Decision commands on demand for
