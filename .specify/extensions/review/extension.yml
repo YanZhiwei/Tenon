@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: review
   name: Delivery Code Review
-  version: "0.13.0"
+  version: "0.13.2"
   description: "Read-only six-dimensional task and final review with focused reviewer context, design-deviation analysis, and snapshot-bound findings."
   category: code
   effect: read-only

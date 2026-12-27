@@ -11,13 +11,13 @@
     },
     "performance-audit": {
       "name": "Spec Kit Delivery Performance Audit",
-      "version": "0.13.0",
+      "version": "0.13.2",
       "description": "Read-only measurement and bottleneck analysis for CI, Actions, and Delivery runs.",
       "source": "catalog",
       "catalog_name": "speckit-delivery",
-      "url": "https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.13.0/workflows/performance-audit/workflow.yml",
+      "url": "https://raw.githubusercontent.com/YanZhiwei/speckit-delivery/v0.13.2/workflows/performance-audit/workflow.yml",
       "installed_at": "2026-12-26T15:59:16.356874+00:00",
-      "updated_at": "2026-12-26T15:59:16.356902+00:00"
+      "updated_at": "2026-12-27T14:59:30.826918+00:00"
     }
   }
 }

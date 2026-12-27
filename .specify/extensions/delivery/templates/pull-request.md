@@ -39,6 +39,7 @@ Part of #<issue>；仅最终发布层或最终汇总使用 Closes #<issue>。
 
 - 未执行或未覆盖的验证及原因：
 
+<!-- sd-pr: optional -->
 ## 架构与维护性审查
 
 <!-- 从最终 Review 同一快照的 architecture_maintainability 汇总。保留原 finding ID 和处理结论。
@@ -51,6 +52,7 @@ Part of #<issue>；仅最终发布层或最终汇总使用 Closes #<issue>。
 
 - 已记录的后续事项与去向：
 
+<!-- sd-pr: optional -->
 ## 用户／操作员观察
 
 <!-- 仅在本次交付请求了 Playwright observe 时填写。保留实际场景、固定
@@ -77,6 +79,7 @@ Part of #<issue>；仅最终发布层或最终汇总使用 Closes #<issue>。
 | 性能、资源或可观测性 |  |  |
 | 依赖、供应链或发布 |  |  |
 
+<!-- sd-pr: optional -->
 ## 审查身份
 
 <!-- 仅在已执行独立审查且需要记录版本时填写本节。 -->
@@ -110,6 +113,7 @@ Part of #<issue>；仅最终发布层或最终汇总使用 Closes #<issue>。
 - 关键行为、边界或设计取舍：
 - 需要人工或特定环境验证：
 
+<!-- sd-pr: optional -->
 ## 条件章节
 
 ### Bugfix（仅 Bugfix）

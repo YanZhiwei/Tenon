@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: decision
   name: Decision Memory
-  version: "0.13.0"
+  version: "0.13.2"
   description: "Retrieve, propose, finalize, and validate durable architecture decisions."
   category: process
   effect: read-write
